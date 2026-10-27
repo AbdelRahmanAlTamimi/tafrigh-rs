@@ -1,0 +1,23 @@
+<!-- @dsCard group="Run" height=178 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>CommandPreview — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var T = window.Tafrigh, h = React.createElement, F = React.Fragment;
+  var LOGO = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E  %3Ctitle%3Earabi.tools%3C/title%3E  %3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231f5c49%22/%3E  %3Cpath fill=%22%23f8f4ea%22 d=%22M39.17 25.04 38.74 24.66 34.52 25.71C32.66 26.18 30.95 26.37 29.38 26.37C24.25 26.37 20.88 24.19 20.88 21.91C20.88 20.05 24.02 18.58 27.67 18.58C30.95 18.58 34.33 19.72 35.99 20.86L36.46 20.48C35.23 15.02 32 12.5 28.77 12.5C24.63 12.5 20.26 16.59 20.26 22.43C20.26 26.23 22.16 29.18 25.96 30.89C22.73 33.64 18.88 37.21 18.88 43.29C18.88 51.32 25.54 54.5 31.71 54.5L43.12 48.85V48.13H32.9C26.3 48.13 19.74 46.19 19.74 42.24C19.74 37.4 29.72 32.5 36.13 31.03L37.6 30.7Z%22/%3E  %3Cpath fill=%22%23a4824a%22 d=%22M50 9.5l4.5 4.5-4.5 4.5-4.5-4.5z%22/%3E%3C/svg%3E";
+  function Both(en, ar, opts) {
+    opts = opts || {};
+    return h(F, null,
+      h('div', { className: 'tf-frame', lang: 'en', dir: 'ltr' }, en),
+      h('div', { className: 'tf-frame', lang: 'ar', dir: 'rtl', style: { fontSize: '106.25%', lineHeight: 1.75, borderBlockStart: '1px solid var(--line-soft)' } }, ar));
+  }
+  function mount(node) { ReactDOM.createRoot(document.getElementById('root')).render(node); }
+
+  mount(h('div', { className: 'tf-frame tf-stack' },
+    h(T.CommandPreview, { command: 'tafrigh lectures/ --transcriber wit -r -o transcripts -f srt,txt --skip-existing', copyLabel: 'Copy', copiedLabel: 'Copied' }),
+    h(T.CommandPreview, { command: 'tafrigh "https://www.youtube.com/watch?v=VIDEO_ID" --transcriber youtube --language ar -f txt,srt' })));
+</script>
+</body>
+</html>

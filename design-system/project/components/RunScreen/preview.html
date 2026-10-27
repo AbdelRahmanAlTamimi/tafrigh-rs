@@ -1,0 +1,55 @@
+<!-- @dsCard page height=1642 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>RunScreen — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var T = window.Tafrigh, h = React.createElement, F = React.Fragment;
+  var LOGO = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E  %3Ctitle%3Earabi.tools%3C/title%3E  %3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231f5c49%22/%3E  %3Cpath fill=%22%23f8f4ea%22 d=%22M39.17 25.04 38.74 24.66 34.52 25.71C32.66 26.18 30.95 26.37 29.38 26.37C24.25 26.37 20.88 24.19 20.88 21.91C20.88 20.05 24.02 18.58 27.67 18.58C30.95 18.58 34.33 19.72 35.99 20.86L36.46 20.48C35.23 15.02 32 12.5 28.77 12.5C24.63 12.5 20.26 16.59 20.26 22.43C20.26 26.23 22.16 29.18 25.96 30.89C22.73 33.64 18.88 37.21 18.88 43.29C18.88 51.32 25.54 54.5 31.71 54.5L43.12 48.85V48.13H32.9C26.3 48.13 19.74 46.19 19.74 42.24C19.74 37.4 29.72 32.5 36.13 31.03L37.6 30.7Z%22/%3E  %3Cpath fill=%22%23a4824a%22 d=%22M50 9.5l4.5 4.5-4.5 4.5-4.5-4.5z%22/%3E%3C/svg%3E";
+  function Both(en, ar, opts) {
+    opts = opts || {};
+    return h(F, null,
+      h('div', { className: 'tf-frame', lang: 'en', dir: 'ltr' }, en),
+      h('div', { className: 'tf-frame', lang: 'ar', dir: 'rtl', style: { fontSize: '106.25%', lineHeight: 1.75, borderBlockStart: '1px solid var(--line-soft)' } }, ar));
+  }
+  function mount(node) { ReactDOM.createRoot(document.getElementById('root')).render(node); }
+
+  var STR = {
+    en: { lang: 'en', dir: 'ltr', name: 'Tafrigh', other: 'العربية', steps: ['Set up', 'Run', 'Download'] },
+    ar: { lang: 'ar', dir: 'rtl', name: 'تفريغ', other: 'English', steps: ['الإعداد', 'التفريغ', 'التنزيل'] }
+  };
+  function Shell(props) {
+    var s = STR[props.lang];
+    document.documentElement.lang = s.lang; document.documentElement.dir = s.dir;
+    return h('div', null,
+      h(T.SiteHeader, { name: s.name, languageLabel: s.other, languageCode: props.lang === 'en' ? 'ar' : 'en', homeLabel: s.name }),
+      h('main', null, props.children),
+      h('div', { style: { height: '2rem' } }),
+      h(T.SiteFooter, { name: s.name, text: props.lang === 'en' ? ' is a project of the iEasyBooks initiative.' : ' مشروع من مبادرة الكتب الميسّرة.', links: [{ icon: 'github', label: 'GitHub' }, { icon: 'mail', label: 'Email' }], sourceLabel: props.lang === 'en' ? 'Source code' : 'الشيفرة المصدرية' }));
+  }
+
+  function Run() {
+    return h(Shell, { lang: 'en' },
+      h(T.Hero, { variant: 'tool', crumb: 'All runs', title: 'Transcribing', lead: 'lectures/ · Wit.ai · srt, txt' }),
+      h('section', { style: { paddingBlock: '2rem 3rem' } }, h('div', { className: 'tf-container', style: { display: 'flex', flexDirection: 'column', gap: '2rem' } },
+        h(T.Card, null,
+          h(T.Steps, { label: 'Run steps', steps: STR.en.steps, current: 1 }),
+          h(T.JobStatus, { bare: true, state: 'running', status: 'Transcribing 3 of 5…', percent: 46, keepOpen: 'Keep this window open until the run is done. Closing it stops the run.' }),
+          h('ul', { className: 'tf-runlist', role: 'list' },
+            h(T.RunItem, { state: 'done', title: 'lecture-01', message: '98 segments' }),
+            h(T.RunItem, { state: 'skipped', title: 'lecture-02', message: 'Outputs exist' }),
+            h(T.RunItem, { state: 'transcribing', title: 'lecture-03.mp3', position: 3, total: 5, chunks: { done: 12, total: 30 }, chunksLabel: 'chunks', elapsed: '00:01:48' }),
+            h(T.RunItem, { state: 'queued', title: 'lecture-04.mp3', position: 4, total: 5 }),
+            h(T.RunItem, { state: 'failed', title: 'lecture-05.mp3', position: 5, total: 5, message: 'Wit rejected the token: 401 Unauthorized' })),
+          h(T.RunSummary, { transcribed: 1, skipped: 1, failed: 1 }),
+          h('div', { className: 'tf-stack' }, h('h2', { className: 'tf-card-title' }, 'Log'), h(T.LogPane, { lines: [
+            { time: '12:04:01.120', level: 'info', text: 'tafrigh_cli: 5 items from lectures/' },
+            { time: '12:04:19.902', level: 'warn', text: 'wit: retrying chunk 14 (attempt 2 of 5)' },
+            { time: '12:05:42.310', level: 'error', text: 'lecture-05.mp3: Wit rejected the token: 401 Unauthorized' }] })),
+          h('div', { className: 'tf-form-actions' }, h(T.Button, null, 'Stop run'))))));
+  }
+  mount(h(Run));
+</script>
+</body>
+</html>

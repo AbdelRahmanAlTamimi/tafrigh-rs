@@ -1,0 +1,106 @@
+/* Tafrigh — generated from tokens.json */
+:root, [data-theme="light"] {
+  --paper: #f8f4ea;
+  --surface: #fffcf5;
+  --well: #f1ebdd;
+  --text: #2b2119;
+  --muted: #5f5245;
+  --faint: #7d6e5e;
+  --line: rgba(74, 52, 30, 0.16);
+  --line-soft: rgba(74, 52, 30, 0.09);
+  --line-strong: #8a7a66;
+  --green: #1f5c49;
+  --green-strong: #164536;
+  --green-soft: #e4ede6;
+  --on-green: #ffffff;
+  --gold: #a4824a;
+  --gold-text: #80622d;
+  --danger: #9f2a1d;
+  --danger-soft: #f7e6df;
+  --warning: #8a5a14;
+  --warning-soft: #f5ead2;
+  --success: var(--green);
+  --success-soft: var(--green-soft);
+  --focus: var(--green);
+  --shadow: 0 2px 16px rgba(74, 52, 30, 0.07);
+}
+[data-theme="dark"] {
+  --paper: #1a1611;
+  --surface: #231e17;
+  --well: #13100c;
+  --text: #f4ede1;
+  --muted: #cdc1af;
+  --faint: #a99d8a;
+  --line: rgba(244, 237, 225, 0.16);
+  --line-soft: rgba(244, 237, 225, 0.09);
+  --line-strong: #8a7d69;
+  --green: #7cc7a6;
+  --green-strong: #a3dbc2;
+  --green-soft: #1d3a2f;
+  --on-green: #10241b;
+  --gold: #c9a56a;
+  --gold-text: #c9a56a;
+  --danger: #f2998a;
+  --danger-soft: #3d211b;
+  --warning: #e3b565;
+  --warning-soft: #3a2d15;
+  --success: var(--green);
+  --success-soft: var(--green-soft);
+  --focus: var(--green);
+  --shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+}
+:root {
+  --space-1: 0.25rem;
+  --space-1-5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-2-5: 0.625rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-18: 4.5rem;
+  --space-20: 5rem;
+  --radius: 1.25rem;
+  --radius-panel: 1rem;
+  --radius-control: 0.75rem;
+  --radius-footer: 2rem;
+  --radius-pill: 999px;
+  --container: 48rem;
+  --breakpoint-sm: 40rem;
+  --header-height: 4.5rem;
+  --logo-size: 2.5rem;
+  --step-marker: 2rem;
+  --social-size: 2.75rem;
+  --progress-height: 0.5rem;
+  --cues-height: 36rem;
+  --ornament-width: 9rem;
+  --font-body: "Gilroy", "Noto Naskh Arabic UI", system-ui, sans-serif;
+  --font-display: "Gilroy", "Thmanyah Serif Display", "Noto Naskh Arabic UI", serif;
+  --font-transcript: "Kitab", "Noto Naskh Arabic UI", serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+.hero { font-family: var(--font-display); font-size: 3rem; line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; }
+.tool-title { font-family: var(--font-display); font-size: 2.625rem; line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; }
+.tool-name { font-family: var(--font-display); font-size: 1.875rem; line-height: 1.4; font-weight: 500; }
+.section-title { font-family: var(--font-display); font-size: 1.625rem; line-height: 1.4; font-weight: 500; }
+.status { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.4; font-weight: 500; }
+.heading { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.4; font-weight: 500; }
+.brand { font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.4; font-weight: 700; }
+.lead { font-family: var(--font-body); font-size: 1.1875rem; line-height: 1.6; font-weight: 400; }
+.body { font-family: var(--font-body); font-size: 1rem; line-height: 1.6; font-weight: 400; }
+.label { font-family: var(--font-body); font-size: 1rem; line-height: 1.5; font-weight: 500; }
+.caption { font-family: var(--font-body); font-size: 0.875rem; line-height: 1.5; font-weight: 400; }
+.error-code { font-family: var(--font-body); font-size: 4.5rem; line-height: 1; font-weight: 500; }
+.cue-text { font-family: var(--font-transcript); font-size: 1.3125rem; line-height: 1.9; font-weight: 400; }
+.badge { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.5; font-weight: 400; }
+.command { font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.6; font-weight: 400; }
+@font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Naskh Arabic UI"; src: url("fonts/NotoNaskhArabicUI.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("fonts/ThmanyahSerifDisplay-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Kitab"; src: url("fonts/Kitab-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }

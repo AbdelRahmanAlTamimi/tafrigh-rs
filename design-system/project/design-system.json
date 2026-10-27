@@ -1,0 +1,289 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-10-23T18:10:54Z"
+ },
+ "title": "Tafrigh",
+ "namespace": "Tafrigh",
+ "libraries": [
+  {
+   "name": "react",
+   "version": "18.3.1",
+   "global": "React",
+   "file": "components/lib/react.production.min.js"
+  },
+  {
+   "name": "react-dom",
+   "version": "18.3.1",
+   "global": "ReactDOM",
+   "file": "components/lib/react-dom.production.min.js"
+  }
+ ],
+ "sections": {},
+ "groups": [
+  "Logos",
+  "Icons"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "arabi-tools-logo.svg"
+   ],
+   "files": {
+    "arabi-tools-logo.svg": {
+     "name": "arabi-tools-logo.svg",
+     "blob": "cae32e7ee8355301e99da677d70abb30",
+     "size": 729,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Icons": {
+   "name": "Icons",
+   "tile": "s",
+   "order": [
+    "arabic.svg",
+    "captions.svg",
+    "check.svg",
+    "cloud.svg",
+    "code.svg",
+    "copy.svg",
+    "cpu.svg",
+    "done.svg",
+    "download.svg",
+    "facebook.svg",
+    "failed.svg",
+    "folder.svg",
+    "forward.svg",
+    "free.svg",
+    "github.svg",
+    "info.svg",
+    "link.svg",
+    "lock.svg",
+    "mail.svg",
+    "play.svg",
+    "private.svg",
+    "skip.svg",
+    "sliders.svg",
+    "telegram.svg",
+    "terminal.svg",
+    "transcript.svg",
+    "translate.svg",
+    "upload.svg",
+    "waiting.svg",
+    "warning.svg",
+    "x.svg",
+    "youtube.svg"
+   ],
+   "files": {
+    "arabic.svg": {
+     "name": "arabic.svg",
+     "blob": "58295cfc26cbdd1bad5d6b0430058825",
+     "size": 451,
+     "type": "image/svg+xml"
+    },
+    "captions.svg": {
+     "name": "captions.svg",
+     "blob": "46c4e1587f5d8d20f3a7489f5473ddc5",
+     "size": 302,
+     "type": "image/svg+xml"
+    },
+    "check.svg": {
+     "name": "check.svg",
+     "blob": "a6dcf42f5bbe5500115de72563e4d15e",
+     "size": 310,
+     "type": "image/svg+xml"
+    },
+    "cloud.svg": {
+     "name": "cloud.svg",
+     "blob": "9b77b36f43e27f51c70f7df0e8dd2d12",
+     "size": 261,
+     "type": "image/svg+xml"
+    },
+    "code.svg": {
+     "name": "code.svg",
+     "blob": "0ebbb500dfeae026280b145db939ba75",
+     "size": 529,
+     "type": "image/svg+xml"
+    },
+    "copy.svg": {
+     "name": "copy.svg",
+     "blob": "f157f0bd96eb479e63dd9c62e98c1e1f",
+     "size": 327,
+     "type": "image/svg+xml"
+    },
+    "cpu.svg": {
+     "name": "cpu.svg",
+     "blob": "f3192981a455c0bbdda1b80a39780a5d",
+     "size": 500,
+     "type": "image/svg+xml"
+    },
+    "done.svg": {
+     "name": "done.svg",
+     "blob": "27e4ce7b16e869bcb689dbc48713f1a8",
+     "size": 327,
+     "type": "image/svg+xml"
+    },
+    "download.svg": {
+     "name": "download.svg",
+     "blob": "dffad6dec5f547573233a94ade6f0db9",
+     "size": 464,
+     "type": "image/svg+xml"
+    },
+    "facebook.svg": {
+     "name": "facebook.svg",
+     "blob": "ed3ad615db56ed84a8f607a4d62c0426",
+     "size": 272,
+     "type": "image/svg+xml"
+    },
+    "failed.svg": {
+     "name": "failed.svg",
+     "blob": "9787886edcd4aa0787a3911e7c913f6f",
+     "size": 312,
+     "type": "image/svg+xml"
+    },
+    "folder.svg": {
+     "name": "folder.svg",
+     "blob": "bb72fd72f840c0f28e120a89b5e4cf13",
+     "size": 328,
+     "type": "image/svg+xml"
+    },
+    "forward.svg": {
+     "name": "forward.svg",
+     "blob": "19d8f65d55dcba61ce99d04e7ed5d12b",
+     "size": 325,
+     "type": "image/svg+xml"
+    },
+    "free.svg": {
+     "name": "free.svg",
+     "blob": "5aba4f2e5fdded2268725fa90e216c85",
+     "size": 525,
+     "type": "image/svg+xml"
+    },
+    "github.svg": {
+     "name": "github.svg",
+     "blob": "c1f2b8586ccc9081c2c17d5f642d519b",
+     "size": 494,
+     "type": "image/svg+xml"
+    },
+    "info.svg": {
+     "name": "info.svg",
+     "blob": "133141f327a47c792ac25f7b29d73788",
+     "size": 417,
+     "type": "image/svg+xml"
+    },
+    "link.svg": {
+     "name": "link.svg",
+     "blob": "80f1b16a462d05168c9a8425357d5726",
+     "size": 347,
+     "type": "image/svg+xml"
+    },
+    "lock.svg": {
+     "name": "lock.svg",
+     "blob": "67c61b1beb55be05ef958614b4f31193",
+     "size": 319,
+     "type": "image/svg+xml"
+    },
+    "mail.svg": {
+     "name": "mail.svg",
+     "blob": "01546d4fd9a66e2acde00360227abae4",
+     "size": 301,
+     "type": "image/svg+xml"
+    },
+    "play.svg": {
+     "name": "play.svg",
+     "blob": "8d3d9931f2cff886bbfeff41f9bccecc",
+     "size": 239,
+     "type": "image/svg+xml"
+    },
+    "private.svg": {
+     "name": "private.svg",
+     "blob": "ebdea1dafc28868a1bbc3d636626bad0",
+     "size": 419,
+     "type": "image/svg+xml"
+    },
+    "skip.svg": {
+     "name": "skip.svg",
+     "blob": "69d0d6d22e9a66cf8063d2c7f3a5c9dc",
+     "size": 283,
+     "type": "image/svg+xml"
+    },
+    "sliders.svg": {
+     "name": "sliders.svg",
+     "blob": "a7e138ed3671ac10673394065714eb9d",
+     "size": 585,
+     "type": "image/svg+xml"
+    },
+    "telegram.svg": {
+     "name": "telegram.svg",
+     "blob": "3f14d2790d343a3b51ec7d2665a5ec91",
+     "size": 255,
+     "type": "image/svg+xml"
+    },
+    "terminal.svg": {
+     "name": "terminal.svg",
+     "blob": "f1917ca806610f60551bc3450b43bf6b",
+     "size": 282,
+     "type": "image/svg+xml"
+    },
+    "transcript.svg": {
+     "name": "transcript.svg",
+     "blob": "01544ed2c510ed0bf6465f315ce41096",
+     "size": 422,
+     "type": "image/svg+xml"
+    },
+    "translate.svg": {
+     "name": "translate.svg",
+     "blob": "6890bc94af8ed5247f058e43245681b6",
+     "size": 848,
+     "type": "image/svg+xml"
+    },
+    "upload.svg": {
+     "name": "upload.svg",
+     "blob": "d17b3ae753c42bf6fa98b953652b9ed0",
+     "size": 315,
+     "type": "image/svg+xml"
+    },
+    "waiting.svg": {
+     "name": "waiting.svg",
+     "blob": "99ed32d7ac72fac8e55519cc37d277f8",
+     "size": 284,
+     "type": "image/svg+xml"
+    },
+    "warning.svg": {
+     "name": "warning.svg",
+     "blob": "9fae0a44f54695db3ea7bd5362950ba4",
+     "size": 412,
+     "type": "image/svg+xml"
+    },
+    "x.svg": {
+     "name": "x.svg",
+     "blob": "1a1348c415bebaf63ef2ff5661f5b6ae",
+     "size": 426,
+     "type": "image/svg+xml"
+    },
+    "youtube.svg": {
+     "name": "youtube.svg",
+     "blob": "305d67d3c36abfc3260582e45e52cea6",
+     "size": 413,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-10-23T18:10:54Z",
+  "via": "Claude Code (cloud session)",
+  "note": "Created from the arabi.tools source and the tafrigh-rs CLI."
+ }
+}

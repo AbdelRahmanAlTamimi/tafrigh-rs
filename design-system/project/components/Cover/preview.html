@@ -1,0 +1,61 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tafrigh</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--paper); color:var(--text); font-family:var(--font-body); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  /* the composition: a 480-wide box on the right half of the 960 layout, clear of the name */
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .brand { fill:var(--green); }
+  .tint { fill:var(--green-soft); }
+  .accent { fill:var(--gold); }
+  .deep { fill:var(--line-strong); }
+  .blk { rx:var(--radius-panel); }
+  .cut { fill:var(--paper); }
+  .rule { fill:none; stroke:var(--line-strong); stroke-width:1; }
+  .gem { fill:var(--gold); }
+  .words { position:absolute; left:var(--space-6); right:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-family:var(--font-display); font-size:96px; line-height:.95; font-weight:500; letter-spacing:-.02em; color:var(--text); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      green 160x240 bled off the top (the brand, largest) · gold 112x112 (the accent) · green-soft 112x64 (the tint) · line-strong 176x192 bled off the right edge (the taupe of the page rules), about 36 percent of 960x288
+  arrangement one tall green slab, a gold square under a tint beside it, a wide taupe block after them; space-4 gutters, bottoms on the space-4 grid
+  pattern     the ornament motif, from the gold rule with a diamond under every title: a rule with a centre diamond and two dots under the blocks, and ground-colour diamonds cut into the slab (thinning upward) and the taupe block
+  scales      sides in space-4 multiples; gutters space-4; corners radius-panel; diamond half-diagonals 4 to 12 (space-1 to space-3)
+-->
+<rect class="brand blk" x="16" y="-16" width="160" height="240"/>
+<rect class="tint blk" x="192" y="16" width="112" height="64"/>
+<rect class="accent blk" x="192" y="96" width="112" height="112"/>
+<rect class="deep blk" x="320" y="48" width="176" height="192"/>
+<polygon class="cut" points="96,172 108,184 96,196 84,184"/>
+<polygon class="cut" points="96,142 106,152 96,162 86,152"/>
+<polygon class="cut" points="96,112 104,120 96,128 88,120"/>
+<polygon class="cut" points="96,82 102,88 96,94 90,88"/>
+<polygon class="cut" points="96,52 100,56 96,60 92,56"/>
+<polygon class="cut" points="408,88 416,96 408,104 400,96"/>
+<polygon class="cut" points="408,136 416,144 408,152 400,144"/>
+<polygon class="cut" points="408,184 416,192 408,200 400,192"/>
+<path class="rule" d="M16 256H220M276 256H496"/>
+<polygon class="gem" points="248,248 256,256 248,264 240,256"/>
+<circle class="gem" cx="232" cy="256" r="2"/>
+<circle class="gem" cx="264" cy="256" r="2"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Tafrigh</h1>
+<p class="tag">Speech to text, Arabic first.</p>
+</div>
+</div>
+</body>
+</html>
