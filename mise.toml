@@ -11,3 +11,6 @@ yt-dlp = { version = "latest", prerelease = true }
 python = "3.12"
 uv = "0.13.1"
 usage = "7.1.0"
+node = "22.23.4"
+pnpm = "12.15.0"
+"cargo:tauri-cli" = "2.12.4"

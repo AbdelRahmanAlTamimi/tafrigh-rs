@@ -1,0 +1,20 @@
+/* App-level layout only. Colors, fonts, radii and spacing come from the design system tokens. */
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+#root > main {
+  flex: 1;
+}
+
+.app-workspace {
+  padding-block: var(--space-8) var(--space-12);
+}
