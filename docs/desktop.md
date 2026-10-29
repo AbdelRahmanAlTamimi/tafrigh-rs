@@ -33,6 +33,7 @@ On Linux, install Tauri's system libraries first ([prerequisites](https://v2.tau
 ```sh
 cd apps/desktop
 pnpm typecheck
+pnpm test
 cd src-tauri
 cargo fmt --check
 cargo clippy --all-targets --locked -- -D warnings
