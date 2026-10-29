@@ -320,3 +320,18 @@ pub struct RunReport {
     /// Why the run stopped early, for exit codes 1 and 2.
     pub error: Option<String>,
 }
+
+impl RunReport {
+    /// A run that could not start or finish, with the reason.
+    pub fn failed(error: impl Into<String>) -> Self {
+        Self {
+            items: Vec::new(),
+            failed_inputs: Vec::new(),
+            transcribed: 0,
+            skipped: 0,
+            failed: 0,
+            exit_code: 1,
+            error: Some(error.into()),
+        }
+    }
+}

@@ -141,3 +141,25 @@ export function readTranscript(outputs: string[]): Promise<Transcript | null> {
 export function openPath(path: string): Promise<void> {
   return invoke("open_path", { path });
 }
+
+export interface ToolCheck {
+  tool: "ffmpeg" | "yt-dlp" | "qjs";
+  program: string;
+  status: "ok" | "notFound" | "notExecutable" | "failed";
+  detail: string | null;
+}
+
+/** Checks the programs a request needs, so a missing one is shown before the run. */
+export function preflight(request: RunRequest): Promise<ToolCheck[]> {
+  return invoke("preflight", { request });
+}
+
+/** Whether Wit tokens are saved in the system keychain. Rejects with why it can't be used. */
+export function witTokensSaved(): Promise<boolean> {
+  return invoke("wit_tokens_saved");
+}
+
+/** Deletes the Wit tokens saved in the system keychain. */
+export function forgetWitTokens(): Promise<void> {
+  return invoke("forget_wit_tokens");
+}

@@ -3,7 +3,10 @@
 pub mod args;
 pub mod dto;
 pub mod logs;
+pub mod preflight;
+pub mod quickjs;
 pub mod run;
+pub mod secrets;
 pub mod transcript;
 
 use std::collections::HashSet;
@@ -15,7 +18,7 @@ use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
 use tokio::sync::Notify;
 
-use crate::args::Tokens;
+use crate::args::{Context, Tokens};
 use crate::dto::{ItemOutcome, RunEvent, RunReport, RunRequest};
 use crate::transcript::Transcript;
 
@@ -63,7 +66,7 @@ impl Written {
     reason = "Tauri commands take their arguments by value"
 )]
 fn preview_command(request: RunRequest) -> String {
-    args::preview(&request)
+    args::preview(&request, quickjs::path().as_deref())
 }
 
 /// Runs a transcription, streaming its events, and returns how it ended.
@@ -86,12 +89,59 @@ async fn start_run(
         // The window closing is the only way this fails, and then nobody is watching.
         let _ = on_event.send(event);
     });
-    let tokens = request.wit_tokens.clone();
-    let tokens = tokens.as_deref().map_or(Tokens::None, Tokens::Given);
-    let report = run::execute(&request, tokens, sink, &cancel).await;
+    let tokens = match resolve_tokens(&request).await {
+        Ok(tokens) => tokens,
+        Err(error) => {
+            *running.0.lock().unwrap_or_else(PoisonError::into_inner) = None;
+            return Ok(RunReport::failed(error));
+        }
+    };
+    let js_runtime = quickjs::path();
+    let context = Context {
+        tokens: tokens.as_deref().map_or(Tokens::None, Tokens::Given),
+        js_runtime: js_runtime.as_deref(),
+    };
+    let report = run::execute(&request, context, sink, &cancel).await;
     *running.0.lock().unwrap_or_else(PoisonError::into_inner) = None;
     written.replace(&report, request.output_dir.as_deref());
     Ok(report)
+}
+
+/// Checks the programs a request needs, so a missing one is shown before the run.
+#[tauri::command]
+async fn preflight(request: RunRequest) -> Vec<preflight::ToolCheck> {
+    preflight::check(&request).await
+}
+
+/// The Wit tokens a request uses: the ones typed into the form, which are saved to the keychain
+/// first so they are entered once, or else the saved ones.
+async fn resolve_tokens(request: &RunRequest) -> Result<Option<String>, String> {
+    if request.transcriber != "wit" {
+        return Ok(None);
+    }
+    let typed = request.wit_tokens.clone().filter(|t| !t.trim().is_empty());
+    tokio::task::spawn_blocking(move || match typed {
+        Some(tokens) => secrets::save_wit_tokens(&tokens).map(|()| Some(tokens)),
+        None => secrets::wit_tokens(),
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+/// Whether Wit tokens are saved in the keychain.
+#[tauri::command]
+async fn wit_tokens_saved() -> Result<bool, String> {
+    tokio::task::spawn_blocking(|| secrets::wit_tokens().map(|tokens| tokens.is_some()))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+/// Deletes the Wit tokens saved in the keychain.
+#[tauri::command]
+async fn forget_wit_tokens() -> Result<(), String> {
+    tokio::task::spawn_blocking(secrets::forget_wit_tokens)
+        .await
+        .map_err(|error| error.to_string())?
 }
 
 /// Stops the run that is going, as Ctrl-C stops the CLI.
@@ -163,8 +213,11 @@ pub fn run() {
         .manage(Written::default())
         .invoke_handler(tauri::generate_handler![
             preview_command,
+            preflight,
             start_run,
             cancel_run,
+            wit_tokens_saved,
+            forget_wit_tokens,
             read_transcript,
             open_path,
             reveal_path

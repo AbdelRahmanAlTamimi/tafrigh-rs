@@ -2,6 +2,9 @@
 //! option checks and defaults, and the command preview shows exactly what runs.
 
 use std::fmt::Display;
+use std::path::Path;
+
+use tafrigh::source::Input;
 
 use crate::dto::RunRequest;
 
@@ -43,6 +46,33 @@ impl Backend {
     }
 }
 
+/// What the arguments need besides the form: where the Wit tokens come from, and the JavaScript
+/// runtime yt-dlp is pointed at.
+#[derive(Debug, Clone, Copy)]
+pub struct Context<'a> {
+    /// The Wit tokens.
+    pub tokens: Tokens<'a>,
+    /// The `qjs` program that comes with the app.
+    pub js_runtime: Option<&'a Path>,
+}
+
+impl Context<'_> {
+    /// No tokens and no JavaScript runtime.
+    pub const NONE: Context<'static> = Context {
+        tokens: Tokens::None,
+        js_runtime: None,
+    };
+}
+
+/// Whether the run uses yt-dlp: for captions, or for any link.
+pub fn uses_ytdlp(request: &RunRequest) -> bool {
+    request.transcriber == "youtube"
+        || request
+            .inputs
+            .iter()
+            .any(|input| Input::parse(input).is_url())
+}
+
 struct Builder(Vec<String>);
 
 impl Builder {
@@ -66,7 +96,8 @@ impl Builder {
 
 /// The arguments after the program name. An unknown transcriber is passed on unchanged, so the
 /// CLI's own check reports it.
-pub fn argv(request: &RunRequest, tokens: Tokens<'_>) -> Vec<String> {
+pub fn argv(request: &RunRequest, context: Context<'_>) -> Vec<String> {
+    let Context { tokens, js_runtime } = context;
     let backend = Backend::parse(&request.transcriber);
     let audio = backend.is_none_or(Backend::audio);
     let wit = backend == Some(Backend::Wit);
@@ -127,7 +158,19 @@ pub fn argv(request: &RunRequest, tokens: Tokens<'_>) -> Vec<String> {
         args.value("--device", advanced.device.as_deref());
         args.path("--model-dir", advanced.model_dir.as_deref());
     }
-    args.value("--yt-dlp-args", advanced.yt_dlp_args.as_deref());
+    // yt-dlp's own runtime comes first, so the person's arguments can still change it.
+    let runtime = js_runtime.filter(|_| uses_ytdlp(request)).map(|path| {
+        format!(
+            "--js-runtimes {}",
+            shell_words::quote(&format!("quickjs:{}", path.display()))
+        )
+    });
+    let yt_dlp_args = match (runtime, advanced.yt_dlp_args.as_deref()) {
+        (Some(runtime), Some(extra)) => Some(format!("{runtime} {extra}")),
+        (Some(runtime), None) => Some(runtime),
+        (None, extra) => extra.map(str::to_owned),
+    };
+    args.value("--yt-dlp-args", yt_dlp_args);
     args.path("--download-dir", advanced.download_dir.as_deref());
     args.flag("--save-metadata", advanced.save_metadata);
     args.path("--yt-dlp", advanced.yt_dlp.as_deref());
@@ -135,15 +178,25 @@ pub fn argv(request: &RunRequest, tokens: Tokens<'_>) -> Vec<String> {
 }
 
 /// The command as a person would type it, with Wit tokens shown as `$TAFRIGH_WIT_TOKENS`.
-pub fn preview(request: &RunRequest) -> String {
+pub fn preview(request: &RunRequest, js_runtime: Option<&Path>) -> String {
     let mut words = vec!["tafrigh".to_owned()];
-    words.extend(argv(request, Tokens::Env).iter().map(|word| {
-        if word == TOKENS_PLACEHOLDER {
-            format!("\"{TOKENS_PLACEHOLDER}\"")
-        } else {
-            shell_words::quote(word).into_owned()
-        }
-    }));
+    words.extend(
+        argv(
+            request,
+            Context {
+                tokens: Tokens::Env,
+                js_runtime,
+            },
+        )
+        .iter()
+        .map(|word| {
+            if word == TOKENS_PLACEHOLDER {
+                format!("\"{TOKENS_PLACEHOLDER}\"")
+            } else {
+                shell_words::quote(word).into_owned()
+            }
+        }),
+    );
     words.join(" ")
 }
 
@@ -167,10 +220,13 @@ mod tests {
     #[test]
     fn previews_the_command_with_the_token_variable_and_quoted_paths() {
         assert_eq!(
-            preview(&RunRequest {
-                wit_tokens: Some("secret-token".into()),
-                ..wit()
-            }),
+            preview(
+                &RunRequest {
+                    wit_tokens: Some("secret-token".into()),
+                    ..wit()
+                },
+                None,
+            ),
             "tafrigh lectures 'my talk.mp3' --transcriber wit -r -o 'out dir' -f srt,txt \
              --skip-existing --wit-token \"$TAFRIGH_WIT_TOKENS\""
         );
@@ -182,8 +238,12 @@ mod tests {
             wit_tokens: Some("secret-token".into()),
             ..wit()
         };
-        assert!(!preview(&request).contains("secret-token"));
-        assert!(argv(&request, Tokens::Given("secret-token")).contains(&"secret-token".to_owned()));
+        assert!(!preview(&request, None).contains("secret-token"));
+        let context = Context {
+            tokens: Tokens::Given("secret-token"),
+            ..Context::NONE
+        };
+        assert!(argv(&request, context).contains(&"secret-token".to_owned()));
     }
 
     #[test]
@@ -201,7 +261,13 @@ mod tests {
             },
             ..wit()
         };
-        let args = argv(&request, Tokens::Env);
+        let args = argv(
+            &request,
+            Context {
+                tokens: Tokens::Env,
+                ..Context::NONE
+            },
+        );
         for unused in [
             "-r",
             "--max-chunk",
@@ -216,6 +282,37 @@ mod tests {
     }
 
     #[test]
+    fn points_yt_dlp_at_the_bundled_runtime_before_the_persons_arguments() {
+        let runtime = Some(Path::new("/opt/Tafrigh App/qjs"));
+        let context = Context {
+            js_runtime: runtime,
+            ..Context::NONE
+        };
+        let youtube = |request: &RunRequest| {
+            let args = argv(request, context);
+            args.iter()
+                .position(|arg| arg == "--yt-dlp-args")
+                .map(|at| args[at + 1].clone())
+        };
+        let mut request = RunRequest {
+            inputs: vec!["https://youtu.be/abc".into()],
+            transcriber: "youtube".into(),
+            ..RunRequest::default()
+        };
+        assert_eq!(
+            youtube(&request).as_deref(),
+            Some("--js-runtimes 'quickjs:/opt/Tafrigh App/qjs'")
+        );
+        request.advanced.yt_dlp_args = Some("--cookies c.txt".into());
+        assert_eq!(
+            youtube(&request).as_deref(),
+            Some("--js-runtimes 'quickjs:/opt/Tafrigh App/qjs' --cookies c.txt")
+        );
+        // Local files never reach yt-dlp.
+        assert_eq!(youtube(&wit()), None);
+    }
+
+    #[test]
     fn passes_merge_in_both_directions() {
         let merge = |merge| {
             argv(
@@ -226,7 +323,7 @@ mod tests {
                     },
                     ..wit()
                 },
-                Tokens::None,
+                Context::NONE,
             )
         };
         assert!(merge(Some(true)).contains(&"--merge".to_owned()));

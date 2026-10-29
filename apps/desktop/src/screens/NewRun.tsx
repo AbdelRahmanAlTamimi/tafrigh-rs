@@ -1,6 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useInputSources } from "../hooks/useInputs";
+import { usePreflight } from "../hooks/usePreflight";
 import { usePreview } from "../hooks/usePreview";
 import { useI18n } from "../i18n";
 import { pickFiles, pickFolder, pickFolders } from "../native";
@@ -25,16 +26,23 @@ interface Props {
   setForm: (update: (form: FormState) => FormState) => void;
   /** What the CLI said about the options of the run that was just refused. */
   rejected: string | null;
+  /** Whether Wit tokens are in the system keychain, and why that is unknown if it is. */
+  tokensSaved: boolean;
+  keychainError: string | null;
+  onForgetTokens: () => void;
   onStart: () => void;
 }
 
-export function NewRun({ form, setForm, rejected, onStart }: Props) {
+export function NewRun({ form, setForm, rejected, tokensSaved, keychainError, onForgetTokens, onStart }: Props) {
   const { t } = useI18n();
   const text = t.newRun;
   const [link, setLink] = useState("");
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const command = usePreview(form);
+  const missing = usePreflight(form);
+  // Problems found at "Start" are out of date once the form changes.
+  useEffect(() => setProblems([]), [form]);
 
   const update = useCallback((patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch })), [setForm]);
   const addInputs = useCallback(
@@ -53,6 +61,7 @@ export function NewRun({ form, setForm, rejected, onStart }: Props) {
     const found = [
       form.inputs.length === 0 && text.problems.noInputs,
       form.transcriber === "" && text.problems.noBackend,
+      form.transcriber === "wit" && !tokensSaved && form.witTokens.trim() === "" && text.problems.noTokens,
       form.formats.length === 0 && text.problems.noFormats,
     ].filter((problem): problem is string => Boolean(problem));
     setProblems(found);
@@ -132,14 +141,28 @@ export function NewRun({ form, setForm, rejected, onStart }: Props) {
               <>
                 <Field
                   label={text.wit.tokens}
-                  hint={text.wit.tokensHint}
+                  hint={tokensSaved && form.witTokens === "" ? text.wit.savedHint : text.wit.tokensHint}
                   mono
                   type="password"
                   autoComplete="off"
-                  placeholder="TOKEN_A,TOKEN_B"
+                  placeholder={tokensSaved ? text.wit.savedPlaceholder : "TOKEN_A,TOKEN_B"}
                   value={form.witTokens}
                   onChange={(event: React.ChangeEvent<HTMLInputElement>) => update({ witTokens: event.target.value })}
                 />
+                {tokensSaved && (
+                  <div className="app-actions">
+                    <Button size="sm" onClick={onForgetTokens}>
+                      {text.wit.forget}
+                    </Button>
+                  </div>
+                )}
+                {keychainError && (
+                  <Notice tone="danger" title={text.problems.keychain}>
+                    <p className="app-error-text" dir="ltr">
+                      {keychainError}
+                    </p>
+                  </Notice>
+                )}
                 <Field
                   label={text.wit.language}
                   hint={text.wit.languageHint}
@@ -286,6 +309,24 @@ export function NewRun({ form, setForm, rejected, onStart }: Props) {
               <CommandPreview command={command} copyLabel={text.preview.copy} copiedLabel={text.preview.copied} />
             )}
 
+            {missing.length > 0 && (
+              <Notice tone="warning" title={text.preflight.title}>
+                {missing.map((check) => (
+                  <p key={check.tool}>
+                    {check.status === "notFound"
+                      ? text.preflight.notFound(check.program)
+                      : check.status === "notExecutable"
+                        ? text.preflight.notExecutable(check.program)
+                        : text.preflight.failed(check.program, check.detail ?? "")}{" "}
+                    {check.tool === "ffmpeg"
+                      ? text.preflight.ffmpeg
+                      : check.tool === "yt-dlp"
+                        ? text.preflight.ytDlp
+                        : text.preflight.qjs}
+                  </p>
+                ))}
+              </Notice>
+            )}
             {rejected && (
               <Notice tone="danger" title={text.problems.invalid}>
                 <p className="app-error-text" dir="ltr">

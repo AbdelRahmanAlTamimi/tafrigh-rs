@@ -10,7 +10,7 @@ use tafrigh_cli::setup::{Plan, Run};
 use tokio::sync::Notify;
 use usage_rs::embedded::Outcome;
 
-use crate::args::{self, Tokens};
+use crate::args::{self, Context, Tokens};
 use crate::dto::{FailedInput, Item, ItemOutcome, ItemResult, RunEvent, RunReport, RunRequest};
 use crate::logs;
 
@@ -26,7 +26,7 @@ const EXIT_INTERRUPTED: u8 = 130;
 /// stops it as Ctrl-C stops the CLI.
 pub async fn execute(
     request: &RunRequest,
-    tokens: Tokens<'_>,
+    context: Context<'_>,
     sink: Sink,
     cancel: &Notify,
 ) -> RunReport {
@@ -34,7 +34,7 @@ pub async fn execute(
         let sink = Arc::clone(&sink);
         move |line| sink(RunEvent::Log { line })
     });
-    let run = match parse(request, tokens) {
+    let run = match parse(request, context) {
         Ok(run) => run,
         Err(failure) => return Tally::default().report(failure.code, Some(failure.text)),
     };
@@ -84,9 +84,9 @@ struct Rejected {
 }
 
 /// Checks the form's command line the way the CLI does.
-fn parse(request: &RunRequest, tokens: Tokens<'_>) -> Result<Run, Rejected> {
+fn parse(request: &RunRequest, context: Context<'_>) -> Result<Run, Rejected> {
     let mut argv = vec!["transcribe".to_owned()];
-    argv.extend(args::argv(request, tokens));
+    argv.extend(args::argv(request, context));
     let argv: Vec<OsString> = argv.into_iter().map(OsString::from).collect();
     let argv: Vec<&OsStr> = argv.iter().map(OsString::as_os_str).collect();
     match usage_rs::embedded::outcome(Cli::spec(), Cli::command(), &argv, Plan::parse_from) {
@@ -97,7 +97,7 @@ fn parse(request: &RunRequest, tokens: Tokens<'_>) -> Result<Run, Rejected> {
         }),
         Outcome::Exit(exit) => {
             let mut text = exit.text;
-            if let Tokens::Given(tokens) = tokens {
+            if let Tokens::Given(tokens) = context.tokens {
                 for token in tokens.split(',').map(str::trim).filter(|t| !t.is_empty()) {
                     text = text.replace(token, "***");
                 }

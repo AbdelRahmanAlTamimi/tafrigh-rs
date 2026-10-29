@@ -12,6 +12,8 @@ interface TauriWindow {
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let stopped = false;
+let tokensSaved = false;
+const store = new Map<string, unknown>();
 
 /** Sends `event` down the channel the app passed to `start_run`. */
 function sender(channel: unknown): (event: RunEvent) => void {
@@ -74,8 +76,34 @@ export function installDevMock(): void {
       }
       case "plugin:dialog|open":
         return ["/home/user/lectures/lecture-01.mp3", "/home/user/lectures/lecture-02.mp3"];
-      case "start_run":
-        return samplePlayRun(sender((args as { onEvent: unknown }).onEvent));
+      case "start_run": {
+        const { request, onEvent } = args as { request: RunRequest; onEvent: unknown };
+        if (request.witTokens) tokensSaved = true;
+        return samplePlayRun(sender(onEvent));
+      }
+      case "wit_tokens_saved":
+        return tokensSaved;
+      case "forget_wit_tokens":
+        tokensSaved = false;
+        return undefined;
+      case "preflight":
+        // `?preflight=missing` shows how a missing program is reported.
+        return new URLSearchParams(location.search).get("preflight") === "missing"
+          ? [{ tool: "ffmpeg", program: "ffmpeg", status: "notFound", detail: null }]
+          : [];
+      case "plugin:store|load":
+        return 1;
+      case "plugin:store|get": {
+        const key = (args as { key: string }).key;
+        return [store.get(key) ?? null, store.has(key)];
+      }
+      case "plugin:store|set":
+        store.set((args as { key: string }).key, (args as { value: unknown }).value);
+        return undefined;
+      case "plugin:store|entries":
+        return [...store.entries()];
+      case "plugin:store|save":
+        return undefined;
       case "read_transcript":
         return {
           format: "srt",

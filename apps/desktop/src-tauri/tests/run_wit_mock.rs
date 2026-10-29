@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use tafrigh_desktop_lib::args::Tokens;
+use tafrigh_desktop_lib::args::{Context, Tokens};
 use tafrigh_desktop_lib::dto::{Advanced, ItemOutcome, RunEvent, RunReport, RunRequest};
 use tafrigh_desktop_lib::run::{self, Sink};
 use tokio::sync::Notify;
@@ -80,7 +80,11 @@ async fn run(request: &RunRequest, cancel: &Notify) -> (Vec<RunEvent>, RunReport
         let events = Arc::clone(&events);
         Arc::new(move |event| events.lock().unwrap().push(event))
     };
-    let report = run::execute(request, Tokens::Given(TOKEN), sink, cancel).await;
+    let context = Context {
+        tokens: Tokens::Given(TOKEN),
+        ..Context::NONE
+    };
+    let report = run::execute(request, context, sink, cancel).await;
     let events = events.lock().unwrap().clone();
     (events, report)
 }

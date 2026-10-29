@@ -38,6 +38,9 @@ export const en = {
       tokensHint: "Comma-separate tokens from apps in the same language to go faster.",
       language: "Language (optional)",
       languageHint: "The language of your Wit apps, such as ar. Detected from the tokens when empty.",
+      savedPlaceholder: "Saved",
+      savedHint: "Saved in the system keychain. Type new tokens to replace them.",
+      forget: "Forget saved tokens",
     },
     youtube: {
       language: "Caption language",
@@ -116,7 +119,19 @@ export const en = {
     },
     preview: { label: "Command", copy: "Copy command", copied: "Copied" },
     start: "Start transcription",
+    preflight: {
+      title: "A required program is unavailable",
+      notFound: (program: string) => `${program} was not found.`,
+      notExecutable: (program: string) => `${program} is not executable.`,
+      failed: (program: string, detail: string) => `${program} could not be run: ${detail}`,
+      ffmpeg: "Install ffmpeg from https://ffmpeg.org/download.html, or choose its path under Advanced options.",
+      ytDlp:
+        "Install yt-dlp from https://github.com/yt-dlp/yt-dlp/wiki/Installation, or choose its path under Advanced options.",
+      qjs: "This is the JavaScript runtime that comes with the app, and links to YouTube need it. Reinstall the app.",
+    },
     problems: {
+      noTokens: "Enter your Wit client access tokens.",
+      keychain: "The Wit tokens could not be checked",
       noInputs: "Add at least one file, folder or link.",
       noBackend: "Choose a transcriber.",
       noFormats: "Choose at least one output format.",

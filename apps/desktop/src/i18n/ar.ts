@@ -55,6 +55,9 @@ export const ar: Strings = {
       tokensHint: "افصل بين الرموز بفاصلة إن كانت من تطبيقات بلغة واحدة لتسريع العمل.",
       language: "اللغة (اختياري)",
       languageHint: "لغة تطبيقات Wit، مثل ar. تُكتشف من الرموز إن تُركت فارغة.",
+      savedPlaceholder: "محفوظة",
+      savedHint: "محفوظة في سلسلة مفاتيح النظام. اكتب رموزًا جديدة لاستبدالها.",
+      forget: "نسيان الرموز المحفوظة",
     },
     youtube: {
       language: "لغة الترجمة",
@@ -133,7 +136,18 @@ export const ar: Strings = {
     },
     preview: { label: "الأمر", copy: "نسخ الأمر", copied: "تم النسخ" },
     start: "ابدأ التفريغ",
+    preflight: {
+      title: "برنامج مطلوب غير متاح",
+      notFound: (program: string) => `لم يُعثر على ${program}.`,
+      notExecutable: (program: string) => `تعذّر تشغيل ${program}؛ ليس قابلًا للتنفيذ.`,
+      failed: (program: string, detail: string) => `تعذّر تشغيل ${program}: ${detail}`,
+      ffmpeg: "ثبّت ffmpeg من https://ffmpeg.org/download.html، أو اختر مساره من الخيارات المتقدمة.",
+      ytDlp: "ثبّت yt-dlp من https://github.com/yt-dlp/yt-dlp/wiki/Installation، أو اختر مساره من الخيارات المتقدمة.",
+      qjs: "هذا هو مشغّل جافاسكربت الذي يأتي مع التطبيق، وتحتاجه الروابط إلى يوتيوب. أعد تثبيت التطبيق.",
+    },
     problems: {
+      noTokens: "أدخل رموز وصول Wit.",
+      keychain: "تعذّر التحقق من رموز Wit",
       noInputs: "أضف ملفًا أو مجلدًا أو رابطًا واحدًا على الأقل.",
       noBackend: "اختر المحرّك.",
       noFormats: "اختر صيغة إخراج واحدة على الأقل.",

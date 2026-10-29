@@ -1,11 +1,12 @@
-import { useCallback, useReducer, useState } from "react";
+import { useCallback, useEffect, useReducer, useState } from "react";
 
 import logo from "./assets/tafrigh-logo.svg";
 import { useI18n } from "./i18n";
-import { cancelRun, startRun, type RunEvent, type RunReport } from "./ipc";
+import { cancelRun, forgetWitTokens, startRun, witTokensSaved, type RunEvent, type RunReport } from "./ipc";
 import { NewRun } from "./screens/NewRun";
 import { Results } from "./screens/Results";
 import { Run } from "./screens/Run";
+import { applySettings, formSettings, saveSettings, type Settings } from "./settings";
 import { emptyForm, toRequest, type FormState } from "./state/form";
 import { applyEvent, initialRun, type RunState } from "./state/run";
 import { THEME_CHOICES, useTheme } from "./theme";
@@ -32,17 +33,57 @@ function failedToStart(error: unknown): RunReport {
   };
 }
 
-export function App() {
+export function App({ settings }: { settings: Partial<Settings> }) {
   const { language, setLanguage, t } = useI18n();
-  const [theme, setTheme] = useTheme();
+  const [theme, setTheme] = useTheme(settings.theme);
   const nextTheme = THEME_CHOICES[(THEME_CHOICES.indexOf(theme) + 1) % THEME_CHOICES.length];
 
   const [screen, setScreen] = useState<Screen>("new");
-  const [form, setForm] = useState<FormState>(emptyForm);
+  const [form, setForm] = useState<FormState>(() => {
+    const saved = applySettings(emptyForm(), settings);
+    // The backend the last run finished with is chosen again, unless it still needs setting up:
+    // Wit waits until its tokens are known to be saved.
+    return settings.lastBackend && settings.lastBackend !== "wit" ? { ...saved, transcriber: settings.lastBackend } : saved;
+  });
+  const [tokensSaved, setTokensSaved] = useState(false);
+  const [keychainError, setKeychainError] = useState<string | null>(null);
   const [run, dispatch] = useReducer(reduceRun, undefined, initialRun);
   const [stopping, setStopping] = useState(false);
   const [report, setReport] = useState<RunReport | null>(null);
   const [rejected, setRejected] = useState<string | null>(null);
+
+  const checkTokens = useCallback(
+    () =>
+      witTokensSaved().then(
+        (saved) => {
+          setTokensSaved(saved);
+          setKeychainError(null);
+          return saved;
+        },
+        (error: unknown) => {
+          setKeychainError(String(error));
+          return false;
+        },
+      ),
+    [],
+  );
+
+  useEffect(() => {
+    void checkTokens().then((saved) => {
+      if (saved && settings.lastBackend === "wit") {
+        setForm((current) => (current.transcriber === "" ? { ...current, transcriber: "wit" } : current));
+      }
+    });
+  }, [checkTokens, settings.lastBackend]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => void saveSettings(formSettings(form)), 500);
+    return () => clearTimeout(timer);
+  }, [form]);
+
+  useEffect(() => {
+    void saveSettings({ language, theme });
+  }, [language, theme]);
 
   const start = useCallback(() => {
     setRejected(null);
@@ -59,9 +100,17 @@ export function App() {
         } else {
           setReport(finished);
           setScreen("results");
+          // A run that got as far as items shows the backend works: choose it again next time.
+          if ((finished.exitCode === 0 || finished.exitCode === 3) && form.transcriber !== "") {
+            void saveSettings({ lastBackend: form.transcriber });
+          }
         }
+        // Typed Wit tokens were saved to the keychain when the run started; they are entered once.
+        void checkTokens().then((saved) => saved && setForm((current) => ({ ...current, witTokens: "" })));
       });
-  }, [form]);
+  }, [form, checkTokens]);
+
+  const forgetTokens = () => void forgetWitTokens().then(() => setTokensSaved(false), (error: unknown) => setKeychainError(String(error)));
 
   const stop = () => {
     setStopping(true);
@@ -84,7 +133,15 @@ export function App() {
         }
       />
       <main>
-        {screen === "new" && <NewRun form={form} setForm={setForm} rejected={rejected} onStart={start} />}
+        {screen === "new" && <NewRun
+            form={form}
+            setForm={setForm}
+            rejected={rejected}
+            tokensSaved={tokensSaved}
+            keychainError={keychainError}
+            onForgetTokens={forgetTokens}
+            onStart={start}
+          />}
         {screen === "run" && <Run form={form} state={run} stopping={stopping} onStop={stop} />}
         {screen === "results" && report && <Results report={report} outputDir={toRequest(form).outputDir} onAnother={() => setScreen("new")} />}
       </main>

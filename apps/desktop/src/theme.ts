@@ -5,8 +5,8 @@ export type ThemeChoice = "system" | "light" | "dark";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 /** Sets `data-theme` on `<html>`: the manual choice, or the OS setting while it follows the system. */
-export function useTheme(): [ThemeChoice, (choice: ThemeChoice) => void] {
-  const [choice, setChoice] = useState<ThemeChoice>("system");
+export function useTheme(initial: ThemeChoice = "system"): [ThemeChoice, (choice: ThemeChoice) => void] {
+  const [choice, setChoice] = useState<ThemeChoice>(initial);
   useEffect(() => {
     const media = window.matchMedia(DARK_QUERY);
     const apply = () => {

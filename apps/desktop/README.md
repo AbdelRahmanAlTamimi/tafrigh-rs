@@ -11,7 +11,10 @@ Install the tools with `mise install` from the repository root, then install the
 ```sh
 cd apps/desktop
 pnpm install
+pnpm fetch-quickjs
 cargo tauri dev
 ```
+
+`pnpm fetch-quickjs` downloads the [QuickJS-ng](THIRD-PARTY-LICENSES.md) `qjs` program the app bundles, so yt-dlp has a JavaScript runtime for YouTube without Deno or Node. Cargo builds need it, so run it once before `cargo build` or `cargo test` in `src-tauri`. Cohere is on by default and needs CMake and a C++ compiler; add `--no-default-features` to leave it out.
 
 `pnpm typecheck` and `pnpm test` check the frontend alone.
