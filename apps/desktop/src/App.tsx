@@ -1,3 +1,4 @@
+import logo from "./assets/tafrigh-logo.svg";
 import { useI18n } from "./i18n";
 import { THEME_CHOICES, useTheme } from "./theme";
 import { Card, Hero, SiteFooter, SiteHeader, Steps } from "./ui";
@@ -10,6 +11,7 @@ export function App() {
     <>
       <SiteHeader
         name={t.appName}
+        logoSrc={logo}
         homeLabel={t.appName}
         languageLabel={t.languageSwitchLabel}
         languageCode={t.languageSwitchCode}
