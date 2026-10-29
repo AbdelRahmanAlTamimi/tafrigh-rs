@@ -9,7 +9,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use tafrigh::Event;
-use tafrigh_cli::prepare::{Prepared, prepare};
+use tafrigh_cli::prepare::{Prepared, log_filter, prepare};
 #[cfg(feature = "cohere")]
 use tafrigh_cli::setup::Backend;
 use tafrigh_cli::setup::{Plan, Run};
@@ -106,21 +106,8 @@ async fn start(run: Run, ui: &Ui) -> anyhow::Result<ExitCode> {
 }
 
 fn init_logging(verbose: u8, ui: &Ui) {
-    let default = match verbose {
-        0 => {
-            "warn,tafrigh=info,tafrigh_wit=info,tafrigh_cohere=info,tafrigh_youtube=info,\
-             tafrigh_cli=info,transcribe_cpp=error"
-        }
-        1 => {
-            "warn,tafrigh=debug,tafrigh_wit=debug,tafrigh_cohere=debug,tafrigh_youtube=debug,\
-             tafrigh_cli=debug,transcribe_cpp=info"
-        }
-        _ => {
-            "info,tafrigh=trace,tafrigh_wit=trace,tafrigh_cohere=trace,tafrigh_youtube=trace,\
-             tafrigh_cli=trace,transcribe_cpp=debug"
-        }
-    };
-    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(default));
+    let filter =
+        EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(log_filter(verbose)));
     tracing_subscriber::fmt()
         .with_env_filter(filter)
         .with_target(false)

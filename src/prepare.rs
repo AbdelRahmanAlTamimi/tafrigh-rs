@@ -92,3 +92,21 @@ pub async fn prepare(
         inputs: run.inputs,
     })
 }
+
+/// The default log filter for `-v` given `verbose` times; `RUST_LOG` overrides it in the CLI.
+pub fn log_filter(verbose: u8) -> &'static str {
+    match verbose {
+        0 => {
+            "warn,tafrigh=info,tafrigh_wit=info,tafrigh_cohere=info,tafrigh_youtube=info,\
+             tafrigh_cli=info,transcribe_cpp=error"
+        }
+        1 => {
+            "warn,tafrigh=debug,tafrigh_wit=debug,tafrigh_cohere=debug,tafrigh_youtube=debug,\
+             tafrigh_cli=debug,transcribe_cpp=info"
+        }
+        _ => {
+            "info,tafrigh=trace,tafrigh_wit=trace,tafrigh_cohere=trace,tafrigh_youtube=trace,\
+             tafrigh_cli=trace,transcribe_cpp=debug"
+        }
+    }
+}
