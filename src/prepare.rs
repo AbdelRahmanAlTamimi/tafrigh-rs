@@ -45,7 +45,9 @@ pub async fn prepare(
                     err => err.into(),
                 })
                 .context("setting up Wit.ai")?;
+            // The binary logged these under its own name; keep that for `RUST_LOG` filters.
             tracing::info!(
+                target: "tafrigh",
                 "Wit.ai: {tokens} token(s), language {}",
                 recognizer.language()
             );
@@ -65,6 +67,7 @@ pub async fn prepare(
             .await
             .context("setting up Cohere Transcribe Arabic")?;
             tracing::info!(
+                target: "tafrigh",
                 "Cohere Transcribe Arabic: {model} on {} ({})",
                 recognizer.backend(),
                 recognizer.device_name()

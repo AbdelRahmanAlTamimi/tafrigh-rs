@@ -84,4 +84,22 @@ mod tests {
         // Forgetting what isn't there is fine.
         forget(&entry).unwrap();
     }
+
+    /// Needs a running keychain, so it only runs on request: `cargo test -- --ignored`. It saves
+    /// and deletes the app's real entry.
+    #[test]
+    #[ignore = "uses the system keychain"]
+    fn round_trips_through_the_system_keychain() {
+        let before = wit_tokens().unwrap();
+        save_wit_tokens("test-token-a,test-token-b").unwrap();
+        assert_eq!(
+            wit_tokens().unwrap().as_deref(),
+            Some("test-token-a,test-token-b")
+        );
+        forget_wit_tokens().unwrap();
+        assert_eq!(wit_tokens().unwrap(), None);
+        if let Some(before) = before {
+            save_wit_tokens(&before).unwrap();
+        }
+    }
 }

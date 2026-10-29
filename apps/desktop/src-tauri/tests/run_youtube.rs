@@ -1,4 +1,5 @@
-//! A real YouTube captions run through the app's run service, with the bundled QuickJS program.
+//! A real captions run for a video, through the app's run service, with the bundled JavaScript
+//! runtime.
 //!
 //! Skipped unless `TAFRIGH_TEST_YT_DLP` names a yt-dlp program, because it needs the network.
 
@@ -66,6 +67,6 @@ async fn fetches_captions_with_the_bundled_javascript_runtime() {
             .any(|e| matches!(e, RunEvent::FetchingCaptions { .. }))
     );
     let text = std::fs::read_to_string(out.path().join("jNQXAC9IVRw.txt")).unwrap();
-    assert!(!text.trim().is_empty());
+    assert_ne!(text.trim(), "");
     eprintln!("captions: {text}");
 }
