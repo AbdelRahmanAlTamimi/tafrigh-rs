@@ -1,6 +1,6 @@
 # Third-party notices
 
-The app bundles the `qjs` program of [QuickJS-ng](https://github.com/quickjs-ng/quickjs) v0.17.0, which yt-dlp runs for the JavaScript it needs on YouTube. It is downloaded by `pnpm fetch-quickjs`, checked against a pinned SHA-256, and is not stored in this repository. Its license:
+The app bundles the `qjs` program (installed as `tafrigh-qjs`) of [QuickJS-ng](https://github.com/quickjs-ng/quickjs) v0.17.0, which yt-dlp runs for the JavaScript it needs on YouTube. It is downloaded by `pnpm fetch-quickjs`, checked against a pinned SHA-256, and is not stored in this repository. Its license:
 
 ```text
 The MIT License (MIT)

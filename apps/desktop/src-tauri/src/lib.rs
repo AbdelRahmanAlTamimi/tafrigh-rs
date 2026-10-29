@@ -59,6 +59,26 @@ impl Written {
     }
 }
 
+/// Marks a run as going, and frees the slot when dropped, even if the run panics.
+struct RunSlot<'a>(&'a Running);
+
+impl<'a> RunSlot<'a> {
+    fn take(running: &'a Running, cancel: &Arc<Notify>) -> Option<Self> {
+        let mut slot = running.0.lock().unwrap_or_else(PoisonError::into_inner);
+        if slot.is_some() {
+            return None;
+        }
+        *slot = Some(Arc::clone(cancel));
+        Some(Self(running))
+    }
+}
+
+impl Drop for RunSlot<'_> {
+    fn drop(&mut self) {
+        *self.0.0.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    }
+}
+
 /// The command a request would run, with Wit tokens shown as `$TAFRIGH_WIT_TOKENS`.
 #[tauri::command]
 #[allow(
@@ -78,23 +98,16 @@ async fn start_run(
     written: State<'_, Written>,
 ) -> Result<RunReport, String> {
     let cancel = Arc::new(Notify::new());
-    {
-        let mut slot = running.0.lock().unwrap_or_else(PoisonError::into_inner);
-        if slot.is_some() {
-            return Err("a run is already going".to_owned());
-        }
-        *slot = Some(Arc::clone(&cancel));
-    }
+    let Some(_slot) = RunSlot::take(&running, &cancel) else {
+        return Err("a run is already going".to_owned());
+    };
     let sink: run::Sink = Arc::new(move |event| {
         // The window closing is the only way this fails, and then nobody is watching.
         let _ = on_event.send(event);
     });
     let tokens = match resolve_tokens(&request).await {
         Ok(tokens) => tokens,
-        Err(error) => {
-            *running.0.lock().unwrap_or_else(PoisonError::into_inner) = None;
-            return Ok(RunReport::failed(error));
-        }
+        Err(error) => return Ok(RunReport::failed(error)),
     };
     let js_runtime = quickjs::path();
     let context = Context {
@@ -102,7 +115,6 @@ async fn start_run(
         js_runtime: js_runtime.as_deref(),
     };
     let report = run::execute(&request, context, sink, &cancel).await;
-    *running.0.lock().unwrap_or_else(PoisonError::into_inner) = None;
     written.replace(&report, request.output_dir.as_deref());
     Ok(report)
 }

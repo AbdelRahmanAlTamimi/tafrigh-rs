@@ -1,7 +1,8 @@
-// Downloads the QuickJS-ng `qjs` program the app bundles for yt-dlp's JavaScript needs, so
+// Downloads the QuickJS-ng `qjs` program (renamed `tafrigh-qjs`, so it can't clash with a `qjs` the
+// system has) the app bundles for yt-dlp's JavaScript needs, so
 // YouTube works without Deno or Node. Usage: node scripts/fetch-quickjs.mjs [--target TRIPLE | --all]
 //
-// The program is saved as src-tauri/binaries/qjs-<target triple>[.exe], where Tauri's
+// The program is saved as src-tauri/binaries/tafrigh-qjs-<target triple>[.exe], where Tauri's
 // `externalBin` expects it, after its SHA-256 matches the one pinned here.
 
 import { execFileSync } from "node:child_process";
@@ -34,7 +35,7 @@ async function fetchBuild(triple) {
   const build = BUILDS[triple];
   if (!build) throw new Error(`no QuickJS-ng build for ${triple}; supported: ${Object.keys(BUILDS).join(", ")}`);
   const [asset, sha256] = build;
-  const target = join(binaries, `qjs-${triple}${triple.includes("windows") ? ".exe" : ""}`);
+  const target = join(binaries, `tafrigh-qjs-${triple}${triple.includes("windows") ? ".exe" : ""}`);
   if (existsSync(target) && createHash("sha256").update(readFileSync(target)).digest("hex") === sha256) {
     console.log(`${target} is up to date`);
     return;

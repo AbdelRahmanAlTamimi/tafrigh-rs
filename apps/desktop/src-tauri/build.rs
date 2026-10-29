@@ -10,7 +10,7 @@ fn main() {
     } else {
         ""
     };
-    let qjs = Path::new("binaries").join(format!("qjs-{target}{exe}"));
+    let qjs = Path::new("binaries").join(format!("tafrigh-qjs-{target}{exe}"));
     println!("cargo:rerun-if-changed={}", qjs.display());
     assert!(
         qjs.is_file(),

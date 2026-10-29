@@ -5,7 +5,7 @@ The desktop app in [`apps/desktop`](../apps/desktop) is a graphical front end fo
 ## What it needs
 
 - ffmpeg for Wit and Cohere, and yt-dlp for links and YouTube captions, installed as for the command ([installation](../README.md#install)). The app checks them before a run and says what is missing. Each program's path can be set under **Advanced options**.
-- Nothing for YouTube's JavaScript: the app bundles the `qjs` program of [QuickJS-ng](https://github.com/quickjs-ng/quickjs) and points yt-dlp at it with `--js-runtimes`. Your own `--yt-dlp-args` come after it and can change that. yt-dlp must include its `yt-dlp-ejs` scripts, as the official release binaries do (a `pip install yt-dlp` needs `yt-dlp[default]`).
+- Nothing for YouTube's JavaScript: the app bundles the `qjs` program of [QuickJS-ng](https://github.com/quickjs-ng/quickjs), installed beside the app as `tafrigh-qjs`, and points yt-dlp at it with `--js-runtimes`. Your own `--yt-dlp-args` come after it and can change that. yt-dlp must include its `yt-dlp-ejs` scripts, as the official release binaries do (a `pip install yt-dlp` needs `yt-dlp[default]`).
 - A system keychain for Wit tokens: macOS Keychain, Windows Credential Manager, or a Secret Service such as GNOME Keyring or KWallet on Linux. There is no other place the tokens are kept.
 
 ## How it works
