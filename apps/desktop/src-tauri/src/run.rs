@@ -2,6 +2,7 @@
 
 use std::ffi::{OsStr, OsString};
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use tafrigh::{ErrorChain, Event, TranscribeEvent};
 use tafrigh_cli::cli::Cli;
@@ -50,9 +51,13 @@ pub async fn execute(
             sink(event);
         }
     };
+    // The model's download reports every few kilobytes: far more often than anyone can watch.
+    let download = Throttle::new(Duration::from_millis(100));
     let work = async {
         let Prepared { tafrigh, inputs } = prepare(run, |downloaded, total| {
-            record(RunEvent::ModelDownload { downloaded, total });
+            if download.due() || downloaded >= total {
+                record(RunEvent::ModelDownload { downloaded, total });
+            }
         })
         .await
         .map_err(|error| format!("{error:#}"))?;
@@ -75,6 +80,31 @@ pub async fn execute(
     let tally = std::mem::take(&mut *tally.lock().unwrap_or_else(PoisonError::into_inner));
     let exit_code = exit_code.unwrap_or(if tally.failed() > 0 { EXIT_FAILURES } else { 0 });
     tally.report(exit_code, error)
+}
+
+/// Lets something through at most once per interval.
+struct Throttle {
+    interval: Duration,
+    last: Mutex<Option<Instant>>,
+}
+
+impl Throttle {
+    fn new(interval: Duration) -> Self {
+        Self {
+            interval,
+            last: Mutex::new(None),
+        }
+    }
+
+    /// Whether it has been an interval since the last time this returned true.
+    fn due(&self) -> bool {
+        let mut last = self.last.lock().unwrap_or_else(PoisonError::into_inner);
+        let due = last.is_none_or(|at| at.elapsed() >= self.interval);
+        if due {
+            *last = Some(Instant::now());
+        }
+        due
+    }
 }
 
 /// Options the CLI rejected, in its own words.
@@ -271,5 +301,21 @@ impl Tally {
             exit_code,
             error,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lets_one_through_per_interval() {
+        let slow = Throttle::new(Duration::from_secs(3600));
+        assert!(slow.due());
+        assert!(!slow.due());
+        assert!(!slow.due());
+        let instant = Throttle::new(Duration::ZERO);
+        assert!(instant.due());
+        assert!(instant.due());
     }
 }
