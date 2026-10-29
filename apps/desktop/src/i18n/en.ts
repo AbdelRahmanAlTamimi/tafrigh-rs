@@ -124,6 +124,8 @@ export const en = {
       notFound: (program: string) => `${program} was not found.`,
       notExecutable: (program: string) => `${program} is not executable.`,
       failed: (program: string, detail: string) => `${program} could not be run: ${detail}`,
+      ffprobe: "Without it there are no progress percentages while decoding. It normally comes with ffmpeg.",
+      infoTitle: "An optional program is unavailable",
       ffmpeg: "Install ffmpeg from https://ffmpeg.org/download.html, or choose its path under Advanced options.",
       ytDlp:
         "Install yt-dlp from https://github.com/yt-dlp/yt-dlp/wiki/Installation, or choose its path under Advanced options.",

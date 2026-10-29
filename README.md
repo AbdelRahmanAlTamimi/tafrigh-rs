@@ -60,6 +60,7 @@ Transcripts go beside the input by default. Use `-o` for a mirrored output folde
 
 - [User guide](https://github.com/ieasybooks/tafrigh-rs/blob/main/docs/guide.md): output layouts, reusable options, benchmarks, and library examples.
 - [CLI reference](docs/cli.md): every option and exit code. Also available through `tafrigh --help`.
+- [Desktop app](docs/desktop.md): a graphical front end, built from `apps/desktop`.
 - [Man page](docs/tafrigh.1): included in release archives.
 
 Install shell completions, then follow any printed setup instructions (replace `zsh` with your shell):

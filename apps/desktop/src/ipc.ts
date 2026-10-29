@@ -143,7 +143,7 @@ export function openPath(path: string): Promise<void> {
 }
 
 export interface ToolCheck {
-  tool: "ffmpeg" | "yt-dlp" | "qjs";
+  tool: "ffmpeg" | "ffprobe" | "yt-dlp" | "qjs";
   program: string;
   status: "ok" | "notFound" | "notExecutable" | "failed";
   detail: string | null;

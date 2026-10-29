@@ -32,7 +32,7 @@ pub enum Status {
 /// One program's check.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ToolCheck {
-    /// `ffmpeg`, `yt-dlp` or `qjs`.
+    /// `ffmpeg`, `ffprobe`, `yt-dlp` or `qjs`.
     pub tool: &'static str,
     /// What was tried.
     pub program: String,
@@ -69,18 +69,10 @@ fn result(tool: &'static str, program: &Path, outcome: Result<(), Error>) -> Too
     }
 }
 
-/// Runs the bundled `qjs` once, which shows it is whole and fits this machine.
-async fn check_qjs() -> ToolCheck {
-    let Some(path) = quickjs::path() else {
-        return ToolCheck {
-            tool: "qjs",
-            program: "qjs".into(),
-            status: Status::NotFound,
-            detail: None,
-        };
-    };
-    let outcome = tokio::process::Command::new(&path)
-        .arg("--help")
+/// Runs `program` with `flag` once, which shows that it exists and can be started.
+async fn check_runs(tool: &'static str, program: &Path, flag: &str) -> ToolCheck {
+    let outcome = tokio::process::Command::new(program)
+        .arg(flag)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -89,19 +81,35 @@ async fn check_qjs() -> ToolCheck {
         .await;
     let (status, detail) = match outcome {
         Ok(_) => (Status::Ok, None),
-        Err(error) if error.kind() == ErrorKind::PermissionDenied => (Status::NotExecutable, None),
-        Err(error) => (Status::Failed, Some(error.to_string())),
+        Err(error) => match error.kind() {
+            ErrorKind::NotFound => (Status::NotFound, None),
+            ErrorKind::PermissionDenied => (Status::NotExecutable, None),
+            _ => (Status::Failed, Some(error.to_string())),
+        },
     };
     ToolCheck {
-        tool: "qjs",
-        program: path.display().to_string(),
+        tool,
+        program: program.display().to_string(),
         status,
         detail,
     }
 }
 
-/// Checks the programs `request` needs: ffmpeg to decode audio, yt-dlp for links and captions,
-/// and the JavaScript runtime that comes with the app for yt-dlp.
+/// The `qjs` program that comes with the app.
+async fn check_qjs() -> ToolCheck {
+    match quickjs::path() {
+        Some(path) => check_runs("qjs", &path, "--help").await,
+        None => ToolCheck {
+            tool: "qjs",
+            program: "qjs".into(),
+            status: Status::NotFound,
+            detail: None,
+        },
+    }
+}
+
+/// Checks the programs `request` needs: ffmpeg to decode audio (and ffprobe, which is optional),
+/// yt-dlp for links and captions, and the JavaScript runtime that comes with the app for yt-dlp.
 pub async fn check(request: &RunRequest) -> Vec<ToolCheck> {
     let advanced = &request.advanced;
     let mut checks = Vec::new();
@@ -110,6 +118,8 @@ pub async fn check(request: &RunRequest) -> Vec<ToolCheck> {
         let ffprobe = program(advanced.ffprobe.as_deref(), "TAFRIGH_FFPROBE", "ffprobe");
         let outcome = Decoder::new(&ffmpeg, &ffprobe).check().await;
         checks.push(result("ffmpeg", &ffmpeg, outcome));
+        // Only for progress percentages, so the app says so but does not insist.
+        checks.push(check_runs("ffprobe", &ffprobe, "-version").await);
     }
     if uses_ytdlp(request) {
         let yt_dlp = program(advanced.yt_dlp.as_deref(), "TAFRIGH_YT_DLP", "yt-dlp");

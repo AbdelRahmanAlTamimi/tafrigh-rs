@@ -18,22 +18,23 @@ fn tools(checks: &[tafrigh_desktop_lib::preflight::ToolCheck]) -> Vec<&str> {
 #[tokio::test]
 async fn audio_backends_need_ffmpeg_and_files_need_nothing_else() {
     let checks = check(&request("wit", &["lecture.mp3"])).await;
-    assert_eq!(tools(&checks), ["ffmpeg"]);
+    assert_eq!(tools(&checks), ["ffmpeg", "ffprobe"]);
     let checks = check(&request("cohere", &["lecture.mp3"])).await;
-    assert_eq!(tools(&checks), ["ffmpeg"]);
+    assert_eq!(tools(&checks), ["ffmpeg", "ffprobe"]);
 }
 
 #[tokio::test]
 async fn links_and_captions_need_yt_dlp_and_the_bundled_runtime_but_captions_need_no_ffmpeg() {
     let checks = check(&request("wit", &["https://youtu.be/abc"])).await;
-    assert_eq!(tools(&checks), ["ffmpeg", "yt-dlp", "qjs"]);
+    assert_eq!(tools(&checks), ["ffmpeg", "ffprobe", "yt-dlp", "qjs"]);
     let checks = check(&request("youtube", &["https://youtu.be/abc"])).await;
     assert_eq!(tools(&checks), ["yt-dlp", "qjs"]);
 }
 
 #[tokio::test]
 async fn nothing_is_checked_before_a_backend_is_chosen() {
-    assert!(check(&request("", &["lecture.mp3"])).await.is_empty());
+    let checks = check(&request("", &["lecture.mp3"])).await;
+    assert_eq!(tools(&checks), Vec::<&str>::new());
 }
 
 #[tokio::test]

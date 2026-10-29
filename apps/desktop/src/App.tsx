@@ -1,3 +1,4 @@
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useReducer, useState } from "react";
 
 import logo from "./assets/tafrigh-logo.svg";
@@ -11,6 +12,8 @@ import { emptyForm, toRequest, type FormState } from "./state/form";
 import { applyEvent, initialRun, type RunState } from "./state/run";
 import { THEME_CHOICES, useTheme } from "./theme";
 import { SiteFooter, SiteHeader } from "./ui";
+
+const SOURCE_URL = "https://github.com/ieasybooks/tafrigh-rs";
 
 type Screen = "new" | "run" | "results";
 
@@ -81,6 +84,18 @@ export function App({ settings }: { settings: Partial<Settings> }) {
     return () => clearTimeout(timer);
   }, [form]);
 
+  // Links open in the system browser, not in the app's window.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href^='http']") : null;
+      if (!link) return;
+      event.preventDefault();
+      void openUrl(link.href).catch(() => undefined);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   useEffect(() => {
     void saveSettings({ language, theme });
   }, [language, theme]);
@@ -145,7 +160,7 @@ export function App({ settings }: { settings: Partial<Settings> }) {
         {screen === "run" && <Run form={form} state={run} stopping={stopping} onStop={stop} />}
         {screen === "results" && report && <Results report={report} outputDir={toRequest(form).outputDir} onAnother={() => setScreen("new")} />}
       </main>
-      <SiteFooter name={t.appName} text={t.footerText} />
+      <SiteFooter name={t.appName} text={t.footerText} sourceLabel={t.sourceCode} sourceHref={SOURCE_URL} />
     </>
   );
 }

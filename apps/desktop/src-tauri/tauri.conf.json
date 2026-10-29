@@ -26,7 +26,24 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "externalBin": ["binaries/qjs"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+    "externalBin": [
+      "binaries/qjs"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Productivity",
+    "shortDescription": "Transcribe audio and video, or fetch YouTube captions.",
+    "longDescription": "A desktop app for tafrigh: transcribe audio and video with Wit.ai or Cohere Transcribe Arabic on your machine, or fetch existing YouTube captions, and write txt, srt, vtt, csv, tsv and json.",
+    "copyright": "MIT",
+    "license": "MIT",
+    "licenseFile": "../../../LICENSE",
+    "resources": {
+      "../THIRD-PARTY-LICENSES.md": "THIRD-PARTY-LICENSES.md"
+    }
   }
 }

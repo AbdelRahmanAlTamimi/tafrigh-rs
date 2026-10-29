@@ -4,6 +4,7 @@ import { useInputSources } from "../hooks/useInputs";
 import { usePreflight } from "../hooks/usePreflight";
 import { usePreview } from "../hooks/usePreview";
 import { useI18n } from "../i18n";
+import type { ToolCheck } from "../ipc";
 import { pickFiles, pickFolder, pickFolders } from "../native";
 import { COHERE_MODELS, FORMATS, type FormState } from "../state/form";
 import {
@@ -67,6 +68,19 @@ export function NewRun({ form, setForm, rejected, tokensSaved, keychainError, on
     setProblems(found);
     if (found.length === 0) onStart();
   };
+
+  const required = missing.filter((check) => check.tool !== "ffprobe");
+  const optional = missing.filter((check) => check.tool === "ffprobe");
+  const describeCheck = (check: ToolCheck) =>
+    check.status === "notFound"
+      ? text.preflight.notFound(check.program)
+      : check.status === "notExecutable"
+        ? text.preflight.notExecutable(check.program)
+        : text.preflight.failed(check.program, check.detail ?? "");
+  const fix = (check: ToolCheck) =>
+    ({ ffmpeg: text.preflight.ffmpeg, ffprobe: text.preflight.ffprobe, "yt-dlp": text.preflight.ytDlp, qjs: text.preflight.qjs })[
+      check.tool
+    ];
 
   const { transcriber } = form;
   const setOption = (key: keyof FormState["options"], value: string) =>
@@ -309,20 +323,20 @@ export function NewRun({ form, setForm, rejected, tokensSaved, keychainError, on
               <CommandPreview command={command} copyLabel={text.preview.copy} copiedLabel={text.preview.copied} />
             )}
 
-            {missing.length > 0 && (
+            {required.length > 0 && (
               <Notice tone="warning" title={text.preflight.title}>
-                {missing.map((check) => (
+                {required.map((check) => (
                   <p key={check.tool}>
-                    {check.status === "notFound"
-                      ? text.preflight.notFound(check.program)
-                      : check.status === "notExecutable"
-                        ? text.preflight.notExecutable(check.program)
-                        : text.preflight.failed(check.program, check.detail ?? "")}{" "}
-                    {check.tool === "ffmpeg"
-                      ? text.preflight.ffmpeg
-                      : check.tool === "yt-dlp"
-                        ? text.preflight.ytDlp
-                        : text.preflight.qjs}
+                    {describeCheck(check)} {fix(check)}
+                  </p>
+                ))}
+              </Notice>
+            )}
+            {optional.length > 0 && (
+              <Notice tone="info" title={text.preflight.infoTitle}>
+                {optional.map((check) => (
+                  <p key={check.tool}>
+                    {describeCheck(check)} {fix(check)}
                   </p>
                 ))}
               </Notice>

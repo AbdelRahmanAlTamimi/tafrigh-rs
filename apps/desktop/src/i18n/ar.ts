@@ -141,6 +141,8 @@ export const ar: Strings = {
       notFound: (program: string) => `لم يُعثر على ${program}.`,
       notExecutable: (program: string) => `تعذّر تشغيل ${program}؛ ليس قابلًا للتنفيذ.`,
       failed: (program: string, detail: string) => `تعذّر تشغيل ${program}: ${detail}`,
+      ffprobe: "بدونه لا تظهر نسب التقدم أثناء فك الترميز. وهو يأتي عادة مع ffmpeg.",
+      infoTitle: "برنامج اختياري غير متاح",
       ffmpeg: "ثبّت ffmpeg من https://ffmpeg.org/download.html، أو اختر مساره من الخيارات المتقدمة.",
       ytDlp: "ثبّت yt-dlp من https://github.com/yt-dlp/yt-dlp/wiki/Installation، أو اختر مساره من الخيارات المتقدمة.",
       qjs: "هذا هو مشغّل جافاسكربت الذي يأتي مع التطبيق، وتحتاجه الروابط إلى يوتيوب. أعد تثبيت التطبيق.",
