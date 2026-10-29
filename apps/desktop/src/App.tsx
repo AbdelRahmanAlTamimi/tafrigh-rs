@@ -1,11 +1,16 @@
 import logo from "./assets/tafrigh-logo.svg";
+import { useState } from "react";
+
 import { useI18n } from "./i18n";
 import { THEME_CHOICES, useTheme } from "./theme";
-import { Card, Hero, SiteFooter, SiteHeader, Steps } from "./ui";
+import { NewRun } from "./screens/NewRun";
+import { emptyForm, type FormState } from "./state/form";
+import { SiteFooter, SiteHeader } from "./ui";
 
 export function App() {
   const { language, setLanguage, t } = useI18n();
   const [theme, setTheme] = useTheme();
+  const [form, setForm] = useState<FormState>(emptyForm);
   const nextTheme = THEME_CHOICES[(THEME_CHOICES.indexOf(theme) + 1) % THEME_CHOICES.length];
   return (
     <>
@@ -23,14 +28,7 @@ export function App() {
         }
       />
       <main>
-        <Hero variant="tool" title={t.newRun.title} lead={t.newRun.lead} />
-        <section className="app-workspace">
-          <div className="tf-container">
-            <Card>
-              <Steps label={t.stepsLabel} steps={t.steps} current={0} />
-            </Card>
-          </div>
-        </section>
+        <NewRun form={form} setForm={(update) => setForm(update)} rejected={null} onStart={() => undefined} />
       </main>
       <SiteFooter name={t.appName} text={t.footerText} />
     </>
