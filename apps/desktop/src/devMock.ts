@@ -76,6 +76,19 @@ export function installDevMock(): void {
         return ["/home/user/lectures/lecture-01.mp3", "/home/user/lectures/lecture-02.mp3"];
       case "start_run":
         return samplePlayRun(sender((args as { onEvent: unknown }).onEvent));
+      case "read_transcript":
+        return {
+          format: "srt",
+          lines: [],
+          cues: [
+            { start: "00:00:00,500", end: "00:00:02,250", text: "اللغة العربية من أوسع اللغات مفردات" },
+            { start: "00:00:02,250", end: "00:00:05,100", text: "وقد حفظت لنا كتب التراث كثيرا من شواهدها" },
+            { start: "00:00:05,100", end: "00:00:09,800", text: "ثم جاء بعدهم من جمع ما تفرق وبوّب ما اختلط" },
+            { start: "00:00:09,800", end: "00:00:14,000", text: "فصارت المعاجم مرجعا لكل من أراد أن يتعلم" },
+          ],
+        };
+      case "open_path":
+        return undefined;
       case "cancel_run":
         stopped = true;
         return undefined;

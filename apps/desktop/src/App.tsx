@@ -86,7 +86,7 @@ export function App() {
       <main>
         {screen === "new" && <NewRun form={form} setForm={setForm} rejected={rejected} onStart={start} />}
         {screen === "run" && <Run form={form} state={run} stopping={stopping} onStop={stop} />}
-        {screen === "results" && report && <Results report={report} onAnother={() => setScreen("new")} />}
+        {screen === "results" && report && <Results report={report} outputDir={toRequest(form).outputDir} onAnother={() => setScreen("new")} />}
       </main>
       <SiteFooter name={t.appName} text={t.footerText} />
     </>

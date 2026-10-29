@@ -4,19 +4,57 @@ pub mod args;
 pub mod dto;
 pub mod logs;
 pub mod run;
+pub mod transcript;
 
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use tauri::State;
 use tauri::ipc::Channel;
+use tauri::{AppHandle, State};
+use tauri_plugin_opener::OpenerExt;
 use tokio::sync::Notify;
 
 use crate::args::Tokens;
-use crate::dto::{RunEvent, RunReport, RunRequest};
+use crate::dto::{ItemOutcome, RunEvent, RunReport, RunRequest};
+use crate::transcript::Transcript;
 
 /// The run that is going, which `cancel_run` stops. One run at a time.
 #[derive(Default)]
 struct Running(Mutex<Option<Arc<Notify>>>);
+
+/// The files and folders the last run wrote. The results screen may read and open only these.
+#[derive(Default)]
+struct Written(Mutex<HashSet<PathBuf>>);
+
+impl Written {
+    fn replace(&self, report: &RunReport, output_dir: Option<&Path>) {
+        let mut paths = HashSet::new();
+        paths.extend(output_dir.map(Path::to_path_buf));
+        for result in &report.items {
+            if let ItemOutcome::Transcribed { outputs, .. } = &result.outcome {
+                for output in outputs.iter().map(PathBuf::from) {
+                    paths.extend(output.parent().map(Path::to_path_buf));
+                    paths.insert(output);
+                }
+            }
+        }
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = paths;
+    }
+
+    fn check(&self, path: &str) -> Result<PathBuf, String> {
+        let path = PathBuf::from(path);
+        let allowed = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        if allowed.contains(&path) {
+            Ok(path)
+        } else {
+            Err(format!(
+                "{} was not written by the last run",
+                path.display()
+            ))
+        }
+    }
+}
 
 /// The command a request would run, with Wit tokens shown as `$TAFRIGH_WIT_TOKENS`.
 #[tauri::command]
@@ -34,6 +72,7 @@ async fn start_run(
     request: RunRequest,
     on_event: Channel<RunEvent>,
     running: State<'_, Running>,
+    written: State<'_, Written>,
 ) -> Result<RunReport, String> {
     let cancel = Arc::new(Notify::new());
     {
@@ -51,6 +90,7 @@ async fn start_run(
     let tokens = tokens.as_deref().map_or(Tokens::None, Tokens::Given);
     let report = run::execute(&request, tokens, sink, &cancel).await;
     *running.0.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    written.replace(&report, request.output_dir.as_deref());
     Ok(report)
 }
 
@@ -66,6 +106,49 @@ fn cancel_run(running: State<'_, Running>) {
     }
 }
 
+/// The transcript in the best of an item's output files, for the results screen.
+#[tauri::command]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "Tauri commands take their arguments by value"
+)]
+fn read_transcript(
+    outputs: Vec<String>,
+    written: State<'_, Written>,
+) -> Result<Option<Transcript>, String> {
+    let outputs = outputs
+        .iter()
+        .map(|output| written.check(output))
+        .collect::<Result<Vec<_>, _>>()?;
+    transcript::read(&outputs)
+}
+
+/// Opens a file the last run wrote with the program the system picks for it.
+#[tauri::command]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "Tauri commands take their arguments by value"
+)]
+fn open_path(path: String, app: AppHandle, written: State<'_, Written>) -> Result<(), String> {
+    let path = written.check(&path)?;
+    app.opener()
+        .open_path(path.to_string_lossy(), None::<&str>)
+        .map_err(|error| error.to_string())
+}
+
+/// Shows a file or folder the last run wrote in the system's file manager.
+#[tauri::command]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "Tauri commands take their arguments by value"
+)]
+fn reveal_path(path: String, app: AppHandle, written: State<'_, Written>) -> Result<(), String> {
+    let path = written.check(&path)?;
+    app.opener()
+        .reveal_item_in_dir(path)
+        .map_err(|error| error.to_string())
+}
+
 /// Starts the app.
 ///
 /// # Panics
@@ -77,11 +160,56 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .manage(Running::default())
+        .manage(Written::default())
         .invoke_handler(tauri::generate_handler![
             preview_command,
             start_run,
-            cancel_run
+            cancel_run,
+            read_transcript,
+            open_path,
+            reveal_path
         ])
         .run(tauri::generate_context!())
         .expect("error while running the Tafrigh desktop app");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::dto::{Item, ItemResult};
+
+    fn report(outputs: &[&str]) -> RunReport {
+        RunReport {
+            items: vec![ItemResult {
+                item: Item {
+                    id: "lecture".into(),
+                    title: None,
+                },
+                outcome: ItemOutcome::Transcribed {
+                    segments: 1,
+                    outputs: outputs.iter().map(|output| (*output).to_owned()).collect(),
+                },
+            }],
+            failed_inputs: Vec::new(),
+            transcribed: 1,
+            skipped: 0,
+            failed: 0,
+            exit_code: 0,
+            error: None,
+        }
+    }
+
+    #[test]
+    fn only_what_the_last_run_wrote_can_be_read_or_opened() {
+        let written = Written::default();
+        written.replace(&report(&["/out/lecture.srt"]), Some(Path::new("/out")));
+        assert!(written.check("/out/lecture.srt").is_ok());
+        assert!(written.check("/out").is_ok());
+        assert!(written.check("/etc/passwd").is_err());
+        assert!(written.check("/out/../etc/passwd").is_err());
+        // A new run forgets the old one's files.
+        written.replace(&report(&["/other/b.txt"]), None);
+        assert!(written.check("/out/lecture.srt").is_err());
+        assert!(written.check("/other/b.txt").is_ok());
+    }
 }

@@ -118,3 +118,26 @@ export function startRun(request: RunRequest, onEvent: (event: RunEvent) => void
 export function cancelRun(): Promise<void> {
   return invoke("cancel_run");
 }
+
+export interface Cue {
+  start: string;
+  end: string;
+  text: string;
+}
+
+/** A transcript to show: cues for a timed format, plain lines for txt. */
+export interface Transcript {
+  format: string;
+  cues: Cue[];
+  lines: string[];
+}
+
+/** The transcript in the best of an item's written files, or null when none can be shown. */
+export function readTranscript(outputs: string[]): Promise<Transcript | null> {
+  return invoke("read_transcript", { outputs });
+}
+
+/** Opens a file or folder the last run wrote. */
+export function openPath(path: string): Promise<void> {
+  return invoke("open_path", { path });
+}

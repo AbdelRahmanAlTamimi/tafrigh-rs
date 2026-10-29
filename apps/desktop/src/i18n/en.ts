@@ -156,8 +156,13 @@ export const en = {
     counts: { transcribed: "transcribed", skipped: "skipped", failed: "failed", exit: "Exit" },
   },
   results: {
-    title: "Transcription finished",
-    another: "Transcribe another file",
+    title: { 0: "Transcription finished", 1: "The run could not finish", 3: "Finished with problems", 130: "Transcription stopped" },
+    status: {
+      0: "Transcription finished.",
+      1: "The run stopped with an error.",
+      3: "Finished, but some items failed.",
+      130: "Stopped before the end.",
+    },
     exit: {
       0: "Success",
       1: "Setup, filesystem or other runtime error",
@@ -165,6 +170,17 @@ export const en = {
       3: "Finished, but some inputs or items failed",
       130: "Interrupted",
     },
+    another: "Transcribe another file",
+    openFolder: "Open output folder",
+    open: (file: string) => `Open ${file}`,
+    showTranscript: "Show transcript",
+    hideTranscript: "Hide transcript",
+    transcript: "Transcript",
+    reading: "Reading…",
+    readFailed: "The transcript could not be read",
+    noPreview: "There is no preview for the formats written. Open a file instead.",
+    skipped: "Skipped · outputs exist",
+    failedInput: "Could not be expanded",
   },
 };
 
