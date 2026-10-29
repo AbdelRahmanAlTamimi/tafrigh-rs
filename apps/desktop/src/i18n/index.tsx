@@ -34,3 +34,8 @@ export function useI18n(): I18n {
   if (!value) throw new Error("useI18n needs an I18nProvider");
   return value;
 }
+
+/** The locale for numbers: Arabic text gets Arabic-Indic digits, as the design system asks. */
+export function numberLocale(language: Language): string {
+  return language === "ar" ? "ar-u-nu-arab" : "en";
+}

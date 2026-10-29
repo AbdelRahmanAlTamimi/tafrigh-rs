@@ -1,5 +1,8 @@
 import type { Strings } from "./en";
 
+/** Arabic-Indic digits, as the design system asks for Arabic text. */
+const digits = new Intl.NumberFormat("ar-u-nu-arab");
+
 export const ar: Strings = {
   lang: "ar",
   dir: "rtl",
@@ -19,7 +22,7 @@ export const ar: Strings = {
       hint: "MP3 وM4A وWAV وMP4 وغيرها. أي ملف يقرؤه ffmpeg.",
       noFile: "لم يُختر شيء بعد.",
       chosen: (count: number) => {
-        const n = count.toLocaleString("ar");
+        const n = digits.format(count);
         switch (new Intl.PluralRules("ar").select(count)) {
           case "one":
             return "اختير عنصر واحد";
@@ -135,6 +138,50 @@ export const ar: Strings = {
       noBackend: "اختر المحرّك.",
       noFormats: "اختر صيغة إخراج واحدة على الأقل.",
       invalid: "لم تُقبل الخيارات",
+    },
+  },
+  run: {
+    title: "جارٍ التفريغ",
+    inputs: (count: number, first: string) => (count === 1 ? first : `${digits.format(count)} مدخلات`),
+    status: {
+      starting: "جارٍ البدء…",
+      resolving: (input: string) => `جارٍ فحص ${input}…`,
+      running: (position: number, total: number) =>
+        `جارٍ تفريغ ${digits.format(position)} من ${digits.format(total)}…`,
+      downloadingModel: "جارٍ تنزيل نموذج Cohere…",
+      working: "جارٍ العمل…",
+    },
+    keepOpen: "أبقِ هذه النافذة مفتوحة حتى ينتهي التفريغ. إغلاقها يوقفه.",
+    item: {
+      queued: "في الانتظار",
+      resolving: "جارٍ الفحص",
+      downloading: "جارٍ التنزيل",
+      decoding: "جارٍ فك الترميز",
+      fetching: "جارٍ جلب الترجمات",
+      transcribing: "جارٍ التفريغ",
+      done: (segments: number) => `فُرّغ · ${digits.format(segments)} مقطعًا`,
+      skipped: "تُخطّي · الملفات موجودة",
+      failed: (error: string) => `فشل · ${error}`,
+      chunks: "مقاطع",
+      decoded: (percent: string) => `فُكّ ترميز ${percent}`,
+    },
+    allFormats: "كل الصيغ",
+    download: "تنزيل نموذج Cohere",
+    stop: "إيقاف التفريغ",
+    stopping: "جارٍ الإيقاف…",
+    log: { label: "السجل", show: "إظهار السجل", hide: "إخفاء السجل" },
+    summaryLabel: "ملخص التفريغ",
+    counts: { transcribed: "فُرّغ", skipped: "تُخطّي", failed: "فشل", exit: "رمز الخروج" },
+  },
+  results: {
+    title: "انتهى التفريغ",
+    another: "تفريغ ملف آخر",
+    exit: {
+      0: "نجح",
+      1: "خطأ في الإعداد أو في الملفات أو أثناء التشغيل",
+      2: "خيارات غير صالحة",
+      3: "انتهى، لكن فشل بعض المدخلات أو العناصر",
+      130: "أُوقف",
     },
   },
 };

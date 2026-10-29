@@ -265,14 +265,16 @@ export function NewRun({ form, setForm, rejected, onStart }: Props) {
             )}
 
             <div className="tf-stack">
-              <Button
-                icon="sliders"
-                aria-expanded={advancedOpen}
-                aria-controls="advanced-options"
-                onClick={() => setAdvancedOpen(!advancedOpen)}
-              >
-                {text.advanced.toggle}
-              </Button>
+              <div className="app-actions">
+                <Button
+                  icon="sliders"
+                  aria-expanded={advancedOpen}
+                  aria-controls="advanced-options"
+                  onClick={() => setAdvancedOpen(!advancedOpen)}
+                >
+                  {text.advanced.toggle}
+                </Button>
+              </div>
               {advancedOpen && (
                 <div id="advanced-options">
                   <AdvancedOptions form={form} update={update} />
