@@ -14,3 +14,36 @@ usage = "7.1.0"
 node = "22.23.4"
 pnpm = "12.15.0"
 "cargo:tauri-cli" = "2.12.4"
+
+# The desktop app (apps/desktop). `mise run desktop:dev` is all it takes to start it.
+[tasks."desktop:setup"]
+description = "Install the desktop app's packages and fetch its bundled JavaScript runtime"
+dir = "apps/desktop"
+run = ["pnpm install --frozen-lockfile", "pnpm fetch-quickjs"]
+
+[tasks."desktop:dev"]
+description = "Run the desktop app in development"
+depends = ["desktop:setup"]
+dir = "apps/desktop"
+run = "cargo tauri dev"
+
+# Tauri builds for the operating system it runs on, so run this on Windows, macOS and Linux
+# each to get that system's installers; they are written to
+# apps/desktop/src-tauri/target/release/bundle/.
+[tasks."desktop:build"]
+description = "Build the desktop app's installers for this operating system"
+depends = ["desktop:setup"]
+dir = "apps/desktop"
+run = "cargo tauri build"
+
+[tasks."desktop:check"]
+description = "Run the desktop app's checks"
+depends = ["desktop:setup"]
+dir = "apps/desktop"
+run = [
+  "pnpm typecheck",
+  "pnpm test",
+  "cargo fmt --manifest-path src-tauri/Cargo.toml --check",
+  "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings",
+  "cargo test --manifest-path src-tauri/Cargo.toml --locked",
+]
