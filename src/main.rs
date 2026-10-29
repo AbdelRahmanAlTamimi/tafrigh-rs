@@ -1,24 +1,20 @@
 //! `tafrigh`: transcribe with Wit.ai or Cohere Transcribe Arabic, or retrieve existing
 //! [YouTube](https://www.youtube.com) captions.
 
-mod cli;
 mod command;
-mod setup;
 mod ui;
 
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
-use anyhow::Context;
-use tafrigh::source::Input;
-use tafrigh::{ChunkedTranscriber, Event, Tafrigh};
+use tafrigh::Event;
+use tafrigh_cli::prepare::{Prepared, prepare};
 #[cfg(feature = "cohere")]
-use tafrigh_cohere::CohereRecognizer;
-use tafrigh_wit::{WitError, WitRecognizer};
+use tafrigh_cli::setup::Backend;
+use tafrigh_cli::setup::{Plan, Run};
 use tracing_subscriber::EnvFilter;
 
-use crate::setup::{Backend, Plan, Run};
 use crate::ui::Ui;
 
 // Exit codes, also declared in `cli` for the Usage spec and reference docs: 0 success, 1 error,
@@ -76,70 +72,30 @@ fn transcribe(run: Run) -> ExitCode {
 }
 
 async fn start(run: Run, ui: &Ui) -> anyhow::Result<ExitCode> {
-    // Before anything touches the network, so a missing program fails fast.
-    let needs_ytdlp = run.inputs.iter().any(Input::is_url);
-    let builder = match run.backend {
-        Backend::Wit(wit) => {
-            let audio = wit.audio;
-            setup::check_tools(Some(&audio.decoder), needs_ytdlp.then_some(&run.ytdlp)).await?;
-            let segmenter = audio.segmenter.build()?;
-            let tokens = wit.wit.tokens.len();
-            let recognizer = WitRecognizer::new(wit.wit)
-                .await
-                .map_err(|err| match err {
-                    WitError::Encode(_) => {
-                        anyhow::anyhow!("{err} (pass --wit-audio wav to send WAV instead)")
-                    }
-                    err => err.into(),
-                })
-                .context("setting up Wit.ai")?;
-            tracing::info!(
-                "Wit.ai: {tokens} token(s), language {}",
-                recognizer.language()
-            );
-            let transcriber = ChunkedTranscriber::new(segmenter, recognizer, audio.chunks)?
-                .with_decoder(audio.decoder);
-            Tafrigh::builder(transcriber)
-        }
-        #[cfg(feature = "cohere")]
+    #[cfg(feature = "cohere")]
+    let download = match &run.backend {
         Backend::Cohere(cohere) => {
-            let audio = cohere.audio;
-            setup::check_tools(Some(&audio.decoder), needs_ytdlp.then_some(&run.ytdlp)).await?;
-            let segmenter = audio.segmenter.build()?;
-            let model = cohere.cohere.model.clone();
-            let download = ui.download(format!("Cohere Transcribe Arabic {model}"));
-            let recognizer = CohereRecognizer::load_with_progress(cohere.cohere, |progress| {
-                download.update(progress.downloaded, progress.total);
-            })
-            .await;
-            download.finish();
-            let recognizer = recognizer.context("setting up Cohere Transcribe Arabic")?;
-            tracing::info!(
-                "Cohere Transcribe Arabic: {model} on {} ({})",
-                recognizer.backend(),
-                recognizer.device_name()
-            );
-            let transcriber = ChunkedTranscriber::new(segmenter, recognizer, audio.chunks)?
-                .with_decoder(audio.decoder);
-            Tafrigh::builder(transcriber)
+            Some(ui.download(format!("Cohere Transcribe Arabic {}", cohere.cohere.model)))
         }
-        Backend::Youtube(captions) => {
-            setup::check_tools(None, Some(&run.ytdlp)).await?;
-            Tafrigh::captions(captions)
-        }
+        _ => None,
     };
-
-    let tafrigh = builder
-        .recursive(run.recursive)
-        .output(run.output)
-        .output_mode(run.output_mode)
-        .ytdlp(run.ytdlp)
-        .skip_existing(run.skip_existing)
-        .sample(run.sample)
-        .build();
+    let prepared = prepare(run, |downloaded, total| {
+        #[cfg(feature = "cohere")]
+        if let Some(download) = &download {
+            download.update(downloaded, total);
+        }
+        #[cfg(not(feature = "cohere"))]
+        let _ = (downloaded, total);
+    })
+    .await;
+    #[cfg(feature = "cohere")]
+    if let Some(download) = &download {
+        download.finish();
+    }
+    let Prepared { tafrigh, inputs } = prepared?;
 
     let report = tafrigh
-        .run(run.inputs, &|event: Event| ui.handle(event))
+        .run(inputs, &|event: Event| ui.handle(event))
         .await?;
     ui.summary(&report);
     Ok(if report.failures() > 0 {

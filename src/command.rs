@@ -7,8 +7,8 @@ use std::process::ExitCode;
 use usage_rs::embedded::{Exit, Outcome};
 use usage_rs::install::{Env, Loading, OnForeign, Wrote};
 
-use crate::cli::{Cli, Completions};
-use crate::setup::Plan;
+use tafrigh_cli::cli::{Cli, Completions};
+use tafrigh_cli::setup::Plan;
 
 /// Expand reusable argument files and let Usage render its own help and diagnostics, including
 /// for arguments that fail validation.

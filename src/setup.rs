@@ -40,54 +40,77 @@ pub enum Plan {
 
 /// A transcription run built from checked options.
 pub struct Run {
+    /// Files, folders and URLs to transcribe.
     pub inputs: Vec<Input>,
+    /// The backend and its settings.
     pub backend: Backend,
+    /// Which transcript files are written.
     pub output: OutputWriter,
+    /// Where transcripts go.
     pub output_mode: OutputMode,
+    /// How URLs are downloaded.
     pub ytdlp: YtDlp,
+    /// Include nested folders.
     pub recursive: bool,
+    /// Skip items whose outputs all exist.
     pub skip_existing: bool,
+    /// Number of random segments written to the sample CSV (0 disables).
     pub sample: usize,
+    /// Hide progress bars (`-q`).
     pub quiet: bool,
+    /// Log verbosity (`-v` count).
     pub verbose: u8,
 }
 
 /// The backend a run uses, with its settings.
 pub enum Backend {
+    /// Wit.ai.
     Wit(Box<WitRun>),
+    /// Cohere Transcribe Arabic on this machine.
     #[cfg(feature = "cohere")]
     Cohere(Box<CohereRun>),
+    /// Existing captions, retrieved with yt-dlp.
     Youtube(YoutubeCaptions),
 }
 
 /// How audio backends decode, segment and chunk recordings.
 pub struct Audio {
+    /// ffmpeg and ffprobe.
     pub decoder: Decoder,
+    /// How speech is found.
     pub segmenter: SegmenterConfig,
+    /// How speech is cut into chunks.
     pub chunks: ChunkOptions,
 }
 
 /// Settings for transcribing with Wit.
 pub struct WitRun {
+    /// Decoding, segmentation and chunking.
     pub audio: Audio,
+    /// The recognizer.
     pub wit: WitConfig,
 }
 
 /// Settings for transcribing with Cohere Transcribe Arabic.
 #[cfg(feature = "cohere")]
 pub struct CohereRun {
+    /// Decoding, segmentation and chunking.
     pub audio: Audio,
+    /// The model and where it runs.
     pub cohere: CohereConfig,
 }
 
 /// The segmenter `--vad` selects, configured. Built when the run starts, because loading
 /// Silero takes a moment.
 pub enum SegmenterConfig {
+    /// Silero VAD.
     Silero(SileroConfig),
+    /// Fixed windows of this length (`--vad none`).
     FixedWindows(Duration),
 }
 
 impl SegmenterConfig {
+    /// Loads the segmenter.
     pub fn build(self) -> tafrigh::Result<Arc<dyn Segmenter>> {
         Ok(match self {
             Self::Silero(config) => Arc::new(SileroSegmenter::new(config)?),

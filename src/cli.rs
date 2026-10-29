@@ -3,6 +3,10 @@
     clippy::doc_markdown,
     reason = "doc comments are --help text, where backticks would show literally"
 )]
+#![allow(
+    missing_docs,
+    reason = "doc comments are --help text; the fields are the declared options"
+)]
 
 use std::path::PathBuf;
 

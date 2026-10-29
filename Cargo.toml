@@ -11,6 +11,11 @@ keywords.workspace = true
 categories = ["command-line-utilities", "multimedia::audio"]
 include = ["src/**", "docs/**", "Cargo.toml", "README.md", "LICENSE"]
 
+[lib]
+name = "tafrigh_cli"
+path = "src/lib.rs"
+doc = false
+
 [[bin]]
 name = "tafrigh"
 path = "src/main.rs"
